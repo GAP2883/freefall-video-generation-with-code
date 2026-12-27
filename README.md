@@ -14,7 +14,7 @@ The goal is simple: provide a script; ChatGPT acts as creative director, prepare
 - `docs/bridge-integration.md` — authenticated transfer design and limitations.
 - `docs/safety.md` — phone resource and execution boundaries.
 - `examples/devotional-script-hi.txt` — sample Hindi script.
-- `examples/devotional-storyboard-director.json` — validated two-scene / eight-shot director storyboard.
+- `examples/devotional-storyboard-director.json` — director storyboard example (the original phone-side file validated as two scenes / eight shots; this repository copy still needs schema revalidation).
 - `ROADMAP.md` — next implementation stages.
 
 The FCE source currently lives on the phone at `~/Freefall-Cinematic-Engine`. It has **not** been copied into this repository yet because the phone supervisor was unreachable during the export attempt. This repository therefore starts with the verified architecture, documentation, and example artifacts; it does not pretend the local Python source has already been mirrored.
