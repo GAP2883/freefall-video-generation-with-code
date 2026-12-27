@@ -1,0 +1,200 @@
+{
+  "schema_version": "fce.storyboard.v1",
+  "engine_version": "0.2.0",
+  "title": "Freefall Devotional Film Test",
+  "language": "und",
+  "format": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "aspect_ratio": "16:9"
+  },
+  "creative_direction": {
+    "visual_style": "DIRECTOR INPUT REQUIRED",
+    "color_palette": [],
+    "tone": "",
+    "continuity_notes": []
+  },
+  "characters": [],
+  "scenes": [
+    {
+      "scene_id": "SC01",
+      "heading": "दृश्य 1: सुबह का गाँव",
+      "summary": "DIRECTOR INPUT REQUIRED: summarize the dramatic purpose of this scene.",
+      "location": "",
+      "time_of_day": "",
+      "characters": [],
+      "estimated_duration_seconds": 6,
+      "script_excerpt": "दृश्य 1: सुबह का गाँव",
+      "shots": [
+        {
+          "shot_id": "S01-SH01",
+          "duration_seconds": 3,
+          "shot_type": "ESTABLISHING",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        },
+        {
+          "shot_id": "S01-SH02",
+          "duration_seconds": 3,
+          "shot_type": "MEDIUM",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        }
+      ]
+    },
+    {
+      "scene_id": "SC02",
+      "heading": "Draft scene 2",
+      "summary": "DIRECTOR INPUT REQUIRED: summarize the dramatic purpose of this scene.",
+      "location": "",
+      "time_of_day": "",
+      "characters": [],
+      "estimated_duration_seconds": 10,
+      "script_excerpt": "सूरज धीरे-धीरे पहाड़ियों के पीछे से उगता है। मंदिर की घंटियाँ सुनाई देती हैं।\nराधा नदी के किनारे दीप जलाती है।",
+      "shots": [
+        {
+          "shot_id": "S02-SH01",
+          "duration_seconds": 5,
+          "shot_type": "ESTABLISHING",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        },
+        {
+          "shot_id": "S02-SH02",
+          "duration_seconds": 5,
+          "shot_type": "MEDIUM",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        }
+      ]
+    },
+    {
+      "scene_id": "SC03",
+      "heading": "दृश्य 2: मंदिर का आँगन",
+      "summary": "DIRECTOR INPUT REQUIRED: summarize the dramatic purpose of this scene.",
+      "location": "",
+      "time_of_day": "",
+      "characters": [],
+      "estimated_duration_seconds": 6,
+      "script_excerpt": "दृश्य 2: मंदिर का आँगन",
+      "shots": [
+        {
+          "shot_id": "S03-SH01",
+          "duration_seconds": 3,
+          "shot_type": "ESTABLISHING",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        },
+        {
+          "shot_id": "S03-SH02",
+          "duration_seconds": 3,
+          "shot_type": "MEDIUM",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        }
+      ]
+    },
+    {
+      "scene_id": "SC04",
+      "heading": "Draft scene 4",
+      "summary": "DIRECTOR INPUT REQUIRED: summarize the dramatic purpose of this scene.",
+      "location": "",
+      "time_of_day": "",
+      "characters": [
+        "कृष्ण",
+        "राधा"
+      ],
+      "estimated_duration_seconds": 8,
+      "script_excerpt": "कृष्ण: राधे, प्रेम में सबसे बड़ा सत्य क्या है?\nराधा: जहाँ स्वार्थ नहीं, वहीं सच्चा प्रेम है।",
+      "shots": [
+        {
+          "shot_id": "S04-SH01",
+          "duration_seconds": 4,
+          "shot_type": "ESTABLISHING",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        },
+        {
+          "shot_id": "S04-SH02",
+          "duration_seconds": 4,
+          "shot_type": "MEDIUM",
+          "visual_description": "DIRECTOR INPUT REQUIRED: describe the visible action and composition.",
+          "camera": "DIRECTOR INPUT REQUIRED: choose framing and camera movement.",
+          "action": "DIRECTOR INPUT REQUIRED: specify what changes during this shot.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "",
+            "music": "",
+            "effects": []
+          },
+          "assets": []
+        }
+      ]
+    }
+  ],
+  "production_notes": [
+    "This is an offline structural draft, not a completed creative storyboard.",
+    "Replace every DIRECTOR INPUT REQUIRED placeholder before production."
+  ],
+  "limits": {
+    "max_scenes": 100,
+    "max_shots": 500
+  }
+}
