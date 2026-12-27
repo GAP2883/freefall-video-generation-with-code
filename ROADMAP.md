@@ -19,7 +19,7 @@
 - [x] Add bounded still-image shot rendering and FFmpeg timeline concatenation.
 - [x] Add asset path traversal checks, render lease, resource guards, and duration verification.
 - [x] Add unit tests for asset resolution and path escape rejection.
-- [ ] Confirm CI tests pass.
+- [x] Confirm CI tests pass on GitHub Actions run #2.
 - [ ] Validate a short multi-shot render on the phone after thermal readings are safely below limits.
 - [ ] Add transitions, audio, subtitles, narration, and measured dialogue timing.
 - [ ] Add cancellation, resumable jobs, and cleanup for partial outputs.
