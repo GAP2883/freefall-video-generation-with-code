@@ -38,12 +38,19 @@ Available operations include:
 - Read-only source inventory and chunked file reads under the fixed FCE root.
 - No arbitrary shell or arbitrary path execution.
 
+## First multi-shot timeline stage added to GitHub
+
+The repository now includes `fce/renderer/timeline.py` and the `fce render-storyboard` CLI command. It maps shot asset IDs to project-relative still images, rejects path traversal, renders one H.264 segment per shot, concatenates the segments, and verifies the final duration. It uses the existing resource preflight and SQLite render lease. A GitHub Actions test workflow and asset-path safety tests were added. CI has not yet been confirmed passing.
+
+This new timeline code is in GitHub only; it has not yet been pulled onto the phone or run there.
+
 ## Current limitations
 
-- The current renderer converts one still image into a zoom/pan video; multi-shot timeline assembly is not implemented.
+- The first multi-shot implementation assembles still images with restrained camera motion; it does not generate the images or create true character motion between poses.
 - The storyboard parser creates a conservative structural draft, not semantic creative direction. Director/ChatGPT input must complete creative fields.
 - Per-shot image generation, consistent character animation, audio/dialogue synthesis, subtitles and audio mixing are not yet implemented.
 - End-to-end storyboard import via the newly deployed Bridge and multi-shot render have not yet been verified in this status update.
+- Latest FCE doctor reported a maximum thermal sensor reading of 65°C (sensor class `other`, threshold 60°C); no render was started. Wait for the phone to cool and rerun the doctor before any render test.
 - The source has been mirrored to GitHub, but a clean-environment installation/test from the repository has not yet been run.
 
 Do not interpret the successful two-second demo as proof of a full cinematic pipeline.
