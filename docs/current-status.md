@@ -40,7 +40,7 @@ Available operations include:
 
 ## First multi-shot timeline stage added to GitHub
 
-The repository now includes `fce/renderer/timeline.py` and the `fce render-storyboard` CLI command. It maps shot asset IDs to project-relative still images, rejects path traversal, renders one H.264 segment per shot, concatenates the segments, and verifies the final duration. It uses the existing resource preflight and SQLite render lease. A GitHub Actions test workflow and asset-path safety tests were added. CI has not yet been confirmed passing.
+The repository now includes `fce/renderer/timeline.py` and the `fce render-storyboard` CLI command. It maps shot asset IDs to project-relative still images, rejects path traversal, renders one H.264 segment per shot, concatenates the segments, and verifies the final duration. It uses the existing resource preflight and SQLite render lease. A GitHub Actions test workflow and asset-path safety tests were added. GitHub Actions run #2 completed successfully: dependency installation and the full pytest step both passed, including the new asset-path tests.
 
 This new timeline code is in GitHub only; it has not yet been pulled onto the phone or run there.
 
