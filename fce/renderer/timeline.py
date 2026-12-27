@@ -100,6 +100,13 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
 
+    # Hard limits keep a director-authored plan bounded on phone hardware.
+    if not shots or len(shots) > 30:
+        raise ValueError("Phone timeline limit is 1–30 shots per render.")
+    total_seconds = sum(float(shot["duration_seconds"]) for shot, _ in shots)
+    if total_seconds > 60:
+        raise ValueError("Phone timeline limit is 60 seconds per render.")
+
     fmt = plan["format"]
     width, height, fps = int(fmt["width"]), int(fmt["height"]), int(fmt["fps"])
     if width > 1280 or height > 720 or fps > 30:
@@ -116,6 +123,7 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
     store.create(job_id, "storyboard_timeline", str(output))
     store.update(job_id, "RUNNING", f"Rendering {len(shots)} storyboard shots.")
     temp_path: Path | None = None
+    owns_temp_path = False
     try:
         with store.render_lease(job_id):
             with tempfile.TemporaryDirectory(prefix=".fce-timeline-", dir=output.parent) as work:
@@ -156,8 +164,16 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     lines.append(f"file '{safe_path}'")
                 concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
                 temp_path = output.parent / (output.name + ".partial.mp4")
-                if temp_path.exists():
-                    raise FileExistsError(f"Temporary output already exists: {temp_path}")
+                # Reserve exclusively so a pre-existing partial file is never deleted
+                # or overwritten by this job.
+                try:
+                    with temp_path.open("xb"):
+                        pass
+                except FileExistsError:
+                    raise FileExistsError(
+                        f"Temporary output already exists; refusing to touch it: {temp_path}"
+                    )
+                owns_temp_path = True
                 result = subprocess.run(
                     [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
                      "-f", "concat", "-safe", "0", "-i", str(concat_file),
@@ -181,7 +197,7 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
             "height": height, "fps": fps, "resources_before_render": resources
         }
     except Exception as exc:
-        if temp_path is not None:
+        if temp_path is not None and owns_temp_path:
             temp_path.unlink(missing_ok=True)
         store.update(job_id, "FAILED", str(exc))
         raise
