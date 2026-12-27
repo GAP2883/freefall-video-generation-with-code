@@ -51,6 +51,8 @@ Future: bounded output retrieval back to ChatGPT
 
 ## Current implementation boundary
 
-The current FCE renderer accepts one image and creates a video by looping that still with a zoom/pan effect. The current CLI exposes `doctor` and `demo`. The storyboard package builds, validates, and reports storyboard JSON, but its initial script parser is structural rather than a semantic film director. A hand-directed storyboard can be imported and validated.
+The FCE CLI exposes `doctor`, `demo`, and `render-storyboard`. The first multi-shot renderer reads a validated storyboard and an asset manifest, resolves one still image per shot within the project directory, renders individual H.264 segments, concatenates them, and verifies the final duration. It applies storage/RAM/thermal checks and the SQLite single-render lease. The asset manifest must map shot asset IDs to project-relative image paths.
 
-A true multi-shot pipeline needs per-shot asset generation, timeline assembly, transitions, audio handling, subtitles, and output verification. It must be implemented and tested before the Bridge offers remote render or video-return actions.
+This is a still-image timeline, not generative video: it does not create per-shot images, animate characters between poses, synthesize dialogue/music, or mix audio/subtitles. The storyboard package builds, validates, and reports JSON, but its initial script parser is structural rather than a semantic film director. ChatGPT/director input supplies the creative fields.
+
+The timeline implementation and asset-path tests are in the repository. A clean CI run and a low-temperature phone validation are still required before enabling remote render actions. Video retrieval remains future work.
