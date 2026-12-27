@@ -10,7 +10,7 @@ Last status record: 2026-12-28.
 - `python -m fce demo --output ./exports/fce-v011-phone-smoke.mp4 --seconds 2`: completed.
 - Output verified as H.264, 1280x720, 24 fps, 2 seconds.
 - Storyboard package CLI works: `build`, `validate`, `report`.
-- Director storyboard validated: 2 scenes, 8 shots.
+- Director storyboard on the phone validated: 2 scenes, 8 shots. The example JSON copied into this repository has not yet been independently revalidated against the installed schema.
 - Existing original storyboard was preserved; director-edited version uses a separate filename.
 
 ## Bridge integration
