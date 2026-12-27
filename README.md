@@ -2,22 +2,44 @@
 
 **ChatGPT-directed creative production + safe local rendering on an Android phone.**
 
-The goal is simple: provide a script; ChatGPT acts as creative director, prepares a validated storyboard and shot plan, and sends it through the authenticated ChatGPT Termux Bridge. The phone performs bounded local work with FFmpeg and the Freefall Cinematic Engine (FCE). The design prioritizes predictable resource use and never exposes arbitrary shell execution.
+Provide a script; ChatGPT acts as creative director, prepares a validated storyboard and shot plan, and sends it through the authenticated ChatGPT Termux Bridge. The phone performs bounded local work with FFmpeg and the Freefall Cinematic Engine (FCE). The design prioritizes predictable resource use and never exposes arbitrary shell execution.
 
-> **Current status:** FCE v0.1.1 and the storyboard utility have been tested locally on the phone. The current renderer converts one generated still image into a short H.264 video with a zoom/pan effect. This is not yet a complete multi-shot generative film pipeline. Bridge-side storyboard transfer code has been merged and deployed, but the phone supervisor did not respond during the latest check, and the ChatGPT tool schema has not yet appeared in this session.
+> **Current status:** The phone-side FCE v0.1.1 source and FCE Storyboard v0.2.0 source have now been mirrored into this repository. The phone has previously passed its local unit tests and a 2-second 720p H.264 smoke render. The current renderer still converts one still image into a zoom/pan video; a multi-shot compositing pipeline is the next major implementation stage. The Bridge has authenticated storyboard transfer and bounded source-export operations. End-to-end storyboard import and full multi-shot rendering are not yet claimed complete.
 
 ## Repository contents
 
-- `docs/architecture.md` — system design and workflow.
-- `docs/current-status.md` — verified implementation vs planned work.
-- `docs/phone-setup.md` — safe Termux setup and operating limits.
-- `docs/bridge-integration.md` — authenticated transfer design and limitations.
-- `docs/safety.md` — phone resource and execution boundaries.
-- `examples/devotional-script-hi.txt` — sample Hindi script.
-- `examples/devotional-storyboard-director.json` — director storyboard example (the original phone-side file validated as two scenes / eight shots; this repository copy still needs schema revalidation).
+- `fce/` — phone-side procedural image generator, resource safety checks, job store, FFmpeg still-image renderer and CLI.
+- `fce_storyboard/` — offline script-to-storyboard drafting, validation and Markdown reporting utility.
+- `tests/` — original phone-side tests for landscape output, resource inspection and thermal sensor filtering.
+- `phone-projects/devotional-test/` — source Hindi script, initial structural storyboard, director-edited storyboard, report and asset manifest exported from the phone.
+- `docs/` — architecture, setup, bridge integration, current status and safety.
+- `examples/` — portable sample script and storyboard examples.
 - `ROADMAP.md` — next implementation stages.
 
-The FCE source currently lives on the phone at `~/Freefall-Cinematic-Engine`. It has **not** been copied into this repository yet because the phone supervisor was unreachable during the export attempt. This repository therefore starts with the verified architecture, documentation, and example artifacts; it does not pretend the local Python source has already been mirrored.
+## Quick start
+
+Install Python 3.10+, FFmpeg (with `libx264`), and the dependencies:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -e .
+python -m fce doctor
+```
+
+Create a bounded local demo:
+
+```bash
+python -m fce demo --output ./exports/fce-demo.mp4 --seconds 2
+```
+
+Draft and validate a storyboard:
+
+```bash
+python -m fce_storyboard build --script examples/devotional-script-hi.txt --title "Devotional Test" --output ./projects/devotional-test
+python -m fce_storyboard validate ./projects/devotional-test/storyboard.json
+```
 
 ## Design principles
 
@@ -28,6 +50,13 @@ The FCE source currently lives on the phone at `~/Freefall-Cinematic-Engine`. It
 5. One render at a time; resource checks before work.
 6. Never overwrite existing project files automatically.
 7. Preserve existing repositories and Render services.
+
+## Current limitations
+
+- The current renderer animates one still image; it does not yet assemble a sequence of shots.
+- The storyboard parser creates a conservative structural draft, not semantic creative direction. ChatGPT/director input fills the creative fields.
+- Photorealistic neural image/video generation, consistent character animation, dialogue synthesis, music and full audio mixing are not part of the current phone renderer.
+- The local phone source and sample files were exported through bounded, read-only Bridge operations. The repository copy should still be independently installed and tested on a clean environment before release.
 
 ## Related projects
 
