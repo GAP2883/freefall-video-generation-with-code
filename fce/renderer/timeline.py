@@ -1,0 +1,187 @@
+"""Bounded multi-shot still-image timeline renderer.
+
+Each storyboard shot references one imported image asset through asset-manifest.json.
+This stage assembles still-image shots; it does not synthesize new images, characters,
+dialogue, or motion beyond a restrained Ken Burns camera move.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import tempfile
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fce.jobs import JobStore
+from fce.safety import enforce_render_safety
+from fce_storyboard.core import validate_storyboard
+
+_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def resolve_shot_assets(plan: dict[str, Any], manifest: dict[str, Any],
+                        project_root: Path) -> list[tuple[dict[str, Any], Path]]:
+    """Resolve the first declared asset for every shot without allowing path escape."""
+    root = project_root.resolve()
+    entries = manifest.get("assets")
+    if not isinstance(entries, list):
+        raise ValueError("Asset manifest 'assets' must be an array.")
+    asset_map: dict[str, Path] = {}
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError("Each asset manifest entry must be an object.")
+        asset_id, rel = item.get("id"), item.get("path")
+        if not isinstance(asset_id, str) or not asset_id.strip():
+            raise ValueError("Each asset needs a non-empty id.")
+        if not isinstance(rel, str) or not rel.strip():
+            raise ValueError(f"Asset {asset_id!r} needs a relative path.")
+        candidate = (root / rel).resolve()
+        if candidate == root or root not in candidate.parents:
+            raise ValueError(f"Asset path escapes the project directory: {rel}")
+        if candidate.suffix.lower() not in _IMAGE_SUFFIXES:
+            raise ValueError(f"Unsupported image type for asset {asset_id!r}.")
+        if asset_id in asset_map:
+            raise ValueError(f"Duplicate asset id: {asset_id}")
+        if not candidate.is_file():
+            raise FileNotFoundError(f"Asset file is missing: {rel}")
+        asset_map[asset_id] = candidate
+
+    resolved: list[tuple[dict[str, Any], Path]] = []
+    for scene in plan["scenes"]:
+        for shot in scene["shots"]:
+            declared = shot.get("assets", [])
+            if not isinstance(declared, list) or not declared:
+                raise ValueError(f"Shot {shot['shot_id']} has no declared asset.")
+            selected = next((asset_map[x] for x in declared
+                             if isinstance(x, str) and x in asset_map), None)
+            if selected is None:
+                raise ValueError(
+                    f"Shot {shot['shot_id']} has no matching image in the asset manifest."
+                )
+            resolved.append((shot, selected))
+    return resolved
+
+
+def _probe_duration(ffprobe: str, output: Path) -> float:
+    result = subprocess.run(
+        [ffprobe, "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", str(output)],
+        capture_output=True, text=True, timeout=20
+    )
+    if result.returncode != 0:
+        raise RuntimeError("ffprobe could not validate the assembled MP4.")
+    try:
+        return float(result.stdout.strip())
+    except ValueError as exc:
+        raise RuntimeError("ffprobe returned an invalid duration.") from exc
+
+
+def render_storyboard(storyboard_path: Path, manifest_path: Path,
+                      output: Path, crf: int = 25) -> dict[str, Any]:
+    """Render a storyboard as a sequence of image-based H.264 shots."""
+    storyboard_path = storyboard_path.expanduser().resolve()
+    manifest_path = manifest_path.expanduser().resolve()
+    output = output.expanduser().resolve()
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite existing output: {output}")
+    if not 18 <= crf <= 30:
+        raise ValueError("CRF must be between 18 and 30.")
+    if not storyboard_path.is_file() or not manifest_path.is_file():
+        raise FileNotFoundError("Storyboard JSON and asset manifest must both exist.")
+    if storyboard_path.parent != manifest_path.parent:
+        raise ValueError("Storyboard and asset manifest must be in the same project directory.")
+
+    plan = json.loads(storyboard_path.read_text(encoding="utf-8"))
+    errors = validate_storyboard(plan)
+    if errors:
+        raise ValueError("Invalid storyboard: " + "; ".join(errors[:8]))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
+
+    fmt = plan["format"]
+    width, height, fps = int(fmt["width"]), int(fmt["height"]), int(fmt["fps"])
+    if width > 1280 or height > 720 or fps > 30:
+        raise ValueError("Phone render limit is 1280x720 at 30 fps.")
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        raise RuntimeError("Both FFmpeg and ffprobe must be installed.")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    resources = enforce_render_safety(output.parent)
+    job_id = "fce-" + uuid.uuid4().hex[:12]
+    store = JobStore(output.parent / (output.stem + "_fce_project") / "database" / "jobs.sqlite3")
+    store.create(job_id, "storyboard_timeline", str(output))
+    store.update(job_id, "RUNNING", f"Rendering {len(shots)} storyboard shots.")
+    temp_path: Path | None = None
+    try:
+        with store.render_lease(job_id):
+            with tempfile.TemporaryDirectory(prefix=".fce-timeline-", dir=output.parent) as work:
+                workdir = Path(work)
+                segments: list[Path] = []
+                total_frames = 0
+                for index, (shot, image) in enumerate(shots, start=1):
+                    enforce_render_safety(output.parent)
+                    duration = float(shot["duration_seconds"])
+                    frames = max(1, round(duration * fps))
+                    total_frames += frames
+                    segment = workdir / f"shot-{index:04d}.mp4"
+                    vf = (
+                        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                        f"crop={width}:{height},"
+                        f"zoompan=z='min(zoom+0.00035,1.04)':"
+                        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                        f"d=1:s={width}x{height}:fps={fps},format=yuv420p"
+                    )
+                    cmd = [
+                        ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                        "-loop", "1", "-framerate", str(fps), "-i", str(image),
+                        "-vf", vf, "-frames:v", str(frames), "-an",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-crf", str(crf),
+                        "-pix_fmt", "yuv420p", "-r", str(fps), str(segment)
+                    ]
+                    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                    if result.returncode != 0 or not segment.is_file():
+                        raise RuntimeError(
+                            f"Shot {shot['shot_id']} failed: {(result.stderr or result.stdout)[-1200:]}"
+                        )
+                    segments.append(segment)
+
+                concat_file = workdir / "concat.txt"
+                lines = []
+                for segment in segments:
+                    safe_path = str(segment).replace("'", "'\\''")
+                    lines.append(f"file '{safe_path}'")
+                concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                temp_path = output.parent / (output.name + ".partial.mp4")
+                if temp_path.exists():
+                    raise FileExistsError(f"Temporary output already exists: {temp_path}")
+                result = subprocess.run(
+                    [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                     "-f", "concat", "-safe", "0", "-i", str(concat_file),
+                     "-c", "copy", "-movflags", "+faststart", str(temp_path)],
+                    capture_output=True, text=True, timeout=600
+                )
+                if result.returncode != 0 or not temp_path.is_file():
+                    raise RuntimeError(f"Timeline assembly failed: {(result.stderr or result.stdout)[-1600:]}")
+                expected = total_frames / fps
+                actual = _probe_duration(ffprobe, temp_path)
+                if temp_path.stat().st_size < 10_000 or abs(actual - expected) > max(0.25, 1 / fps):
+                    raise RuntimeError(
+                        f"Output verification failed: expected {expected:.2f}s, got {actual:.2f}s."
+                    )
+                temp_path.replace(output)
+        store.update(job_id, "COMPLETED", "Storyboard MP4 assembled and verified.")
+        return {
+            "job_id": job_id, "status": "COMPLETED", "video": str(output),
+            "video_bytes": output.stat().st_size, "shots": len(shots),
+            "duration_seconds": round(actual, 3), "width": width,
+            "height": height, "fps": fps, "resources_before_render": resources
+        }
+    except Exception as exc:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+        store.update(job_id, "FAILED", str(exc))
+        raise
