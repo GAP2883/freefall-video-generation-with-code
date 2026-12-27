@@ -1,0 +1,87 @@
+{
+  "schema_version": "fce.storyboard.v1",
+  "project": {
+    "title": "सुबह का सच्चा प्रेम",
+    "slug": "devotional-test",
+    "language": "hi",
+    "format": "16:9",
+    "target_resolution": "1280x720",
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "SC01",
+      "title": "सुबह का गाँव",
+      "location": "पहाड़ियों के बीच बसा शांत गाँव और नदी का किनारा",
+      "time": "सुबह",
+      "shots": [
+        {
+          "id": "SH01",
+          "description": "पहाड़ियों के पीछे से सूर्योदय; गाँव पर सुनहरी रोशनी फैलती है।",
+          "visual_intent": "establishing wide shot",
+          "camera": "slow cinematic push-in",
+          "duration_seconds": 5
+        },
+        {
+          "id": "SH02",
+          "description": "मंदिर के शिखर और सुबह की कोमल रोशनी।",
+          "visual_intent": "devotional atmosphere",
+          "camera": "gentle upward tilt",
+          "duration_seconds": 4
+        },
+        {
+          "id": "SH03",
+          "description": "नदी के किनारे राधा ध्यानपूर्वक दीप जलाती हैं।",
+          "visual_intent": "character introduction",
+          "camera": "medium shot, slow lateral move",
+          "duration_seconds": 6
+        },
+        {
+          "id": "SH04",
+          "description": "जल पर तैरता दीप; सुनहरी परछाइयाँ और शांत लहरें।",
+          "visual_intent": "poetic detail",
+          "camera": "close-up with subtle drift",
+          "duration_seconds": 4
+        }
+      ]
+    },
+    {
+      "id": "SC02",
+      "title": "मंदिर का आँगन",
+      "location": "शांत मंदिर प्रांगण",
+      "time": "सुबह",
+      "shots": [
+        {
+          "id": "SH05",
+          "description": "कृष्ण और राधा मंदिर के आँगन में आमने-सामने शांत भाव से खड़े हैं।",
+          "visual_intent": "two-character establishing shot",
+          "camera": "balanced wide composition",
+          "duration_seconds": 5
+        },
+        {
+          "id": "SH06",
+          "description": "कृष्ण प्रेम के सत्य के बारे में प्रश्न पूछते हैं।",
+          "visual_intent": "Krishna dialogue",
+          "camera": "medium close-up",
+          "dialogue": "कृष्ण: राधे, प्रेम में सबसे बड़ा सत्य क्या है?",
+          "duration_seconds": 5
+        },
+        {
+          "id": "SH07",
+          "description": "राधा करुणा और सहजता से उत्तर देती हैं।",
+          "visual_intent": "Radha dialogue",
+          "camera": "medium close-up",
+          "dialogue": "राधा: जहाँ स्वार्थ नहीं, वहीं सच्चा प्रेम है।",
+          "duration_seconds": 5
+        },
+        {
+          "id": "SH08",
+          "description": "दोनों के शांत चेहरे और मंदिर की पृष्ठभूमि; दृश्य धीरे-धीरे समाप्त होता है।",
+          "visual_intent": "emotional closing",
+          "camera": "slow pull-back",
+          "duration_seconds": 4
+        }
+      ]
+    }
+  ]
+}
