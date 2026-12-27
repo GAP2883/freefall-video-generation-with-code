@@ -4,7 +4,7 @@
 
 Provide a script; ChatGPT acts as creative director, prepares a validated storyboard and shot plan, and sends it through the authenticated ChatGPT Termux Bridge. The phone performs bounded local work with FFmpeg and the Freefall Cinematic Engine (FCE). The design prioritizes predictable resource use and never exposes arbitrary shell execution.
 
-> **Current status:** The phone-side FCE v0.1.1 source and FCE Storyboard v0.2.0 source have now been mirrored into this repository. The phone has previously passed its local unit tests and a 2-second 720p H.264 smoke render. The current renderer still converts one still image into a zoom/pan video; a multi-shot compositing pipeline is the next major implementation stage. The Bridge has authenticated storyboard transfer and bounded source-export operations. End-to-end storyboard import and full multi-shot rendering are not yet claimed complete.
+> **Current status:** The phone-side FCE v0.1.1 source and FCE Storyboard v0.2.0 source are mirrored here. The original still-image renderer has passed a 2-second 720p H.264 phone smoke test. A separate multi-shot timeline renderer is now implemented in this repository and has CLI/unit-test coverage in CI; it assembles imported still images with restrained camera motion. It has **not yet passed an end-to-end render on the phone**. The Bridge provides authenticated storyboard transfer and bounded read-only source export.
 
 ## Repository contents
 
@@ -73,7 +73,7 @@ This renders each shot as a separate H.264 segment and concatenates them into on
 
 ## Current limitations
 
-- A first multi-shot timeline renderer now assembles still-image shot assets into an MP4, with asset path validation, per-shot encoding, a render lease, resource checks, and duration verification. It has not yet been validated on the phone.
+- The multi-shot timeline renderer supports imported still-image assets only. It validates project-contained asset paths, limits phone renders to 30 shots / 60 seconds / 1280×720 / 30 fps, uses a single-render lease, checks resources, and verifies the final MP4. The renderer has not yet been validated end-to-end on the phone.
 - The storyboard parser creates a conservative structural draft, not semantic creative direction. ChatGPT/director input fills the creative fields.
 - Photorealistic neural image/video generation, consistent character animation, dialogue synthesis, music and full audio mixing are not part of the current phone renderer.
 - The local phone source and sample files were exported through bounded, read-only Bridge operations. The repository copy should still be independently installed and tested on a clean environment before release.
