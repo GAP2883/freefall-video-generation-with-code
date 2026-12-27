@@ -21,6 +21,20 @@ from fce_storyboard.core import validate_storyboard
 _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
+def validate_phone_limits(shots: list[tuple[dict[str, Any], Path]],
+                          fmt: dict[str, Any]) -> tuple[int, int, int, float]:
+    """Validate bounded phone render dimensions, frame rate, shot count and duration."""
+    if not shots or len(shots) > 30:
+        raise ValueError("Phone timeline limit is 1–30 shots per render.")
+    total_seconds = sum(float(shot["duration_seconds"]) for shot, _ in shots)
+    if total_seconds > 60:
+        raise ValueError("Phone timeline limit is 60 seconds per render.")
+    width, height, fps = int(fmt["width"]), int(fmt["height"]), int(fmt["fps"])
+    if width > 1280 or height > 720 or fps > 30:
+        raise ValueError("Phone render limit is 1280x720 at 30 fps.")
+    return width, height, fps, total_seconds
+
+
 def resolve_shot_assets(plan: dict[str, Any], manifest: dict[str, Any],
                         project_root: Path) -> list[tuple[dict[str, Any], Path]]:
     """Resolve the first declared asset for every shot without allowing path escape."""
@@ -101,16 +115,7 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
     shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
 
     # Hard limits keep a director-authored plan bounded on phone hardware.
-    if not shots or len(shots) > 30:
-        raise ValueError("Phone timeline limit is 1–30 shots per render.")
-    total_seconds = sum(float(shot["duration_seconds"]) for shot, _ in shots)
-    if total_seconds > 60:
-        raise ValueError("Phone timeline limit is 60 seconds per render.")
-
-    fmt = plan["format"]
-    width, height, fps = int(fmt["width"]), int(fmt["height"]), int(fmt["fps"])
-    if width > 1280 or height > 720 or fps > 30:
-        raise ValueError("Phone render limit is 1280x720 at 30 fps.")
+    width, height, fps, _total_seconds = validate_phone_limits(shots, plan["format"])
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
     if not ffmpeg or not ffprobe:
