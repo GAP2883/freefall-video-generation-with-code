@@ -1,0 +1,267 @@
+{
+  "schema_version": "fce.storyboard.v1",
+  "engine_version": "0.2.0",
+  "title": "Freefall Devotional Film Test — Director Edition",
+  "language": "hi",
+  "format": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "aspect_ratio": "16:9"
+  },
+  "creative_direction": {
+    "visual_style": "Cinematic devotional realism with a gentle painterly finish; naturalistic human movement; respectful, serene sacred atmosphere; no exaggerated fantasy effects.",
+    "color_palette": [
+      "deep indigo dawn shadows",
+      "soft saffron sunrise",
+      "river blue",
+      "warm brass and diya gold",
+      "muted temple sandstone"
+    ],
+    "tone": "Peaceful, intimate, contemplative, and emotionally warm. The film moves from the quiet beauty of morning devotion to a simple reflection on selfless love.",
+    "continuity_notes": [
+      "Maintain the same riverbank, distant low hills, village temple, and morning light direction throughout Scene 1.",
+      "Radha wears the same modest traditional outfit in both scenes: muted rose-pink sari with a subtle gold border, simple jewelry, and long dark hair neatly braided. Keep her appearance consistent.",
+      "Krishna is portrayed respectfully and serenely in Scene 2, with a gentle expression, traditional yellow garments, a subtle peacock feather, and a soft blue complexion; avoid caricature or excessive supernatural effects.",
+      "Keep the visual treatment grounded and devotional; do not add characters, plot events, or dialogue not present in the source script.",
+      "The diya flame is a visual motif connecting devotion in Scene 1 with the selfless-love message in Scene 2."
+    ]
+  },
+  "characters": [
+    {
+      "character_id": "CHAR_RADHA",
+      "name": "राधा",
+      "visual_design": "A serene young woman in a muted rose-pink traditional sari with a fine gold border, simple traditional jewelry, and long dark hair in a neat braid. Calm, devotional expression and gentle, deliberate movements.",
+      "continuity": "Keep the same face, hairstyle, sari, jewelry, and proportions in every shot."
+    },
+    {
+      "character_id": "CHAR_KRISHNA",
+      "name": "कृष्ण",
+      "visual_design": "A serene devotional depiction with soft blue complexion, yellow traditional garments, a modest peacock feather, and a compassionate expression. The design is dignified and understated.",
+      "continuity": "Keep facial features, garment colors, peacock feather, and overall appearance consistent across Scene 2."
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": "SC01",
+      "heading": "दृश्य 1: सुबह का गाँव",
+      "summary": "A quiet village awakens at sunrise. The temple bells establish a sacred morning atmosphere as Radha lights a diya beside the river, introducing devotion through a small, sincere act.",
+      "location": "A peaceful riverside beside a traditional Indian village; a small temple and low hills are visible in the distance.",
+      "time_of_day": "Early dawn, moving from blue pre-sunrise light into warm golden sunrise.",
+      "characters": [
+        "राधा"
+      ],
+      "estimated_duration_seconds": 16,
+      "script_excerpt": "सूरज धीरे-धीरे पहाड़ियों के पीछे से उगता है। मंदिर की घंटियाँ सुनाई देती हैं।\nराधा नदी के किनारे दीप जलाती है।",
+      "shots": [
+        {
+          "shot_id": "S01-SH01",
+          "duration_seconds": 5,
+          "shot_type": "EXTREME_WIDE_ESTABLISHING",
+          "visual_description": "A broad cinematic view of a quiet Indian village at dawn. Low hills form the horizon; a small temple silhouette and clustered village rooftops sit beside a calm river. The first warm sunlight begins to crest behind the hills. Keep the composition uncluttered and peaceful.",
+          "camera": "Locked wide frame with a very slow, subtle push-in; level horizon; 16:9 composition.",
+          "action": "The sky gradually brightens and the sun slowly appears above the distant hills. The village remains still.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "Soft early-morning birds, faint breeze, quiet riverside atmosphere.",
+            "music": "A restrained devotional instrumental bed begins softly with a sustained tanpura-like drone.",
+            "effects": [
+              "Distant temple bells, gentle and naturally reverberant."
+            ]
+          },
+          "assets": [
+            "village_dawn_background",
+            "distant_hills",
+            "small_temple_silhouette",
+            "river_wide"
+          ]
+        },
+        {
+          "shot_id": "S01-SH02",
+          "duration_seconds": 4,
+          "shot_type": "WIDE_RIVERBANK",
+          "visual_description": "Radha is seen from behind and slightly to the side at the riverbank, dressed in her rose-pink sari. She kneels near the water with a small unlit clay diya in her hands. The sunrise paints a soft gold reflection across the river.",
+          "camera": "Gentle lateral dolly from a wide three-quarter angle, ending with Radha placed on the right third and the river opening into the left side of frame.",
+          "action": "Radha settles carefully beside the water and prepares the diya. Her movements are calm and unhurried.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "Quiet flowing water, birds, and a light morning breeze.",
+            "music": "Continue the soft devotional bed; introduce a delicate flute phrase.",
+            "effects": [
+              "Subtle sari fabric movement."
+            ]
+          },
+          "assets": [
+            "radha_character",
+            "riverbank_morning",
+            "clay_diya_unlit"
+          ]
+        },
+        {
+          "shot_id": "S01-SH03",
+          "duration_seconds": 3,
+          "shot_type": "CLOSE_UP",
+          "visual_description": "Close view of Radha's hands shielding a small flame as the clay diya catches fire. The warm flame reflects softly on her fingers; the river becomes a creamy, out-of-focus background.",
+          "camera": "Stable macro-style close-up with a very slow push-in; shallow depth of field.",
+          "action": "The wick flickers, catches, and steadies. Radha's hands remain protective around the flame.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "The river and birds remain faintly present.",
+            "music": "A single soft flute note rises gently, without becoming dramatic.",
+            "effects": [
+              "A tiny wick-lighting sound, kept natural and subtle."
+            ]
+          },
+          "assets": [
+            "radha_hands",
+            "clay_diya_lit",
+            "diya_flame_closeup"
+          ]
+        },
+        {
+          "shot_id": "S01-SH04",
+          "duration_seconds": 4,
+          "shot_type": "MEDIUM_PROFILE",
+          "visual_description": "Radha's peaceful profile beside the river. She looks toward the small diya with quiet devotion. The sunrise creates a delicate rim of warm light around her braid and sari edge; the flame remains visible in the lower foreground.",
+          "camera": "Slow, almost imperceptible push-in from a medium profile; hold steady for the final moment.",
+          "action": "Radha gently places the lit diya at the water's edge and pauses. End on the steady flame and her composed expression.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "Morning birds and gentle water continue.",
+            "music": "The devotional motif resolves softly and carries into the next scene.",
+            "effects": [
+              "Soft contact of the clay diya against the riverbank."
+            ]
+          },
+          "assets": [
+            "radha_character",
+            "radha_profile",
+            "clay_diya_lit",
+            "golden_river_reflection"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "SC02",
+      "heading": "दृश्य 2: मंदिर का आँगन",
+      "summary": "In the peaceful temple courtyard, Krishna asks Radha about the greatest truth of love. Radha answers simply: true love exists where there is no selfishness. The scene ends in a quiet shared moment rather than a dramatic reaction.",
+      "location": "An open courtyard of a traditional sandstone temple, with carved pillars, a few flower offerings, and soft morning sunlight.",
+      "time_of_day": "Morning, shortly after sunrise; warm, diffused light.",
+      "characters": [
+        "कृष्ण",
+        "राधा"
+      ],
+      "estimated_duration_seconds": 20,
+      "script_excerpt": "कृष्ण: राधे, प्रेम में सबसे बड़ा सत्य क्या है?\nराधा: जहाँ स्वार्थ नहीं, वहीं सच्चा प्रेम है।",
+      "shots": [
+        {
+          "shot_id": "S02-SH01",
+          "duration_seconds": 4,
+          "shot_type": "WIDE_ESTABLISHING",
+          "visual_description": "A calm temple courtyard with sandstone pillars and soft shafts of morning light. Krishna and Radha stand facing one another at a respectful conversational distance. A small flower offering rests near a pillar; the space feels quiet and welcoming.",
+          "camera": "Slow forward dolly from the courtyard entrance into a balanced two-shot; keep both characters in frame.",
+          "action": "The camera gently reveals the pair in the courtyard. They stand peacefully before the conversation begins.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "Soft courtyard birds, faint breeze, distant temple activity.",
+            "music": "The same gentle devotional instrumental theme continues at low volume.",
+            "effects": [
+              "A faint distant temple bell."
+            ]
+          },
+          "assets": [
+            "temple_courtyard",
+            "krishna_character",
+            "radha_character",
+            "flower_offering"
+          ]
+        },
+        {
+          "shot_id": "S02-SH02",
+          "duration_seconds": 5,
+          "shot_type": "MEDIUM_TWO_SHOT",
+          "visual_description": "A composed medium two-shot. Krishna turns slightly toward Radha with a gentle, thoughtful expression. Radha listens attentively. Their body language is natural and restrained.",
+          "camera": "Eye-level medium two-shot; slow, subtle push-in. Keep both faces readable and avoid abrupt camera movement.",
+          "action": "Krishna begins speaking, maintaining a compassionate gaze toward Radha.",
+          "dialogue": [
+            {
+              "speaker": "कृष्ण",
+              "text": "राधे, प्रेम में सबसे बड़ा सत्य क्या है?",
+              "delivery": "Gentle, thoughtful, affectionate; natural conversational pace."
+            }
+          ],
+          "audio": {
+            "ambience": "Courtyard ambience remains soft and unobtrusive.",
+            "music": "Lower the instrumental bed slightly beneath the dialogue.",
+            "effects": []
+          },
+          "assets": [
+            "krishna_character",
+            "radha_character",
+            "temple_courtyard"
+          ]
+        },
+        {
+          "shot_id": "S02-SH03",
+          "duration_seconds": 5,
+          "shot_type": "CLOSE_MEDIUM_RADHA",
+          "visual_description": "A close-medium shot of Radha. Her expression is serene and sincere; she looks toward Krishna as she answers. Warm reflected sunlight softly illuminates her face without glamourized effects.",
+          "camera": "Eye-level close-medium framing with a slow, gentle push-in; maintain consistent screen direction from the previous two-shot.",
+          "action": "Radha gives a small, calm nod and answers with quiet conviction.",
+          "dialogue": [
+            {
+              "speaker": "राधा",
+              "text": "जहाँ स्वार्थ नहीं, वहीं सच्चा प्रेम है।",
+              "delivery": "Warm, clear, compassionate, and unhurried; allow a small pause after the sentence."
+            }
+          ],
+          "audio": {
+            "ambience": "Keep courtyard ambience very low under the voice.",
+            "music": "A soft flute phrase supports the emotional meaning without overpowering the dialogue.",
+            "effects": []
+          },
+          "assets": [
+            "radha_character",
+            "radha_face_closeup",
+            "temple_courtyard"
+          ]
+        },
+        {
+          "shot_id": "S02-SH04",
+          "duration_seconds": 6,
+          "shot_type": "CLOSING_TWO_SHOT",
+          "visual_description": "Return to a balanced two-shot of Krishna and Radha. Krishna receives her words with a gentle, understanding smile. Radha remains peaceful. A warm patch of sunlight rests across the courtyard floor; the moment feels complete and contemplative.",
+          "camera": "Slow, restrained pull-back from the two-shot; no fast movement. Hold the final composition for a quiet ending.",
+          "action": "Krishna acknowledges the answer with a subtle expression. Both remain still for a brief reflective beat. Fade gently to black.",
+          "dialogue": [],
+          "audio": {
+            "ambience": "Soft birds and distant temple atmosphere continue.",
+            "music": "The devotional theme resolves with a gentle flute and sustained drone, then fades.",
+            "effects": [
+              "A single faint temple bell near the fade."
+            ]
+          },
+          "assets": [
+            "krishna_character",
+            "radha_character",
+            "temple_courtyard",
+            "warm_morning_light"
+          ]
+        }
+      ]
+    }
+  ],
+  "production_notes": [
+    "Director-authored correction of the structural draft: the original two story scenes are restored as two scenes; heading-only fragments are merged with their corresponding script content.",
+    "The source story is retained in full. No additional spoken lines or plot events have been introduced.",
+    "The visual and character descriptions are production guidance; final character asset designs should be approved before rendering.",
+    "Dialogue timing is provisional. Record or synthesize Hindi dialogue first, then adjust shot durations to the measured voice lengths.",
+    "Render a short low-resolution preview first. Keep one render job active at a time and allow the phone to cool between tests.",
+    "This storyboard is a creative direction document; it does not imply that photorealistic neural video generation is available locally on the phone."
+  ],
+  "limits": {
+    "max_scenes": 100,
+    "max_shots": 500
+  }
+}
