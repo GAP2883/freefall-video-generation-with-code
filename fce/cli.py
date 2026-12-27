@@ -10,6 +10,7 @@ from .safety import inspect_resources, enforce_render_safety, SafetyError
 from .image_studio.landscape import generate_landscape
 from .renderer.ffmpeg import ffmpeg_version, render_still_to_video
 from .jobs import JobStore
+from .renderer.timeline import render_storyboard
 
 def doctor(args) -> int:
     report = inspect_resources(Path(args.path))
