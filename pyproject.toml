@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freefall-cinematic-engine"
+version = "0.1.1"
+description = "Resource-aware, phone-first procedural cinematic video engine"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10.0,<13", "numpy>=1.26,<3"]
+
+[project.scripts]
+fce = "fce.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fce*"]
