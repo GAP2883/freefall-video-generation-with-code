@@ -9,8 +9,12 @@ description = "Resource-aware, phone-first procedural cinematic video engine"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=10.0,<13", "numpy>=1.26,<3"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
 [project.scripts]
 fce = "fce.cli:main"
+fce-storyboard = "fce_storyboard.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["fce*"]
