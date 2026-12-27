@@ -41,6 +41,26 @@ python -m fce_storyboard build --script examples/devotional-script-hi.txt --titl
 python -m fce_storyboard validate ./projects/devotional-test/storyboard.json
 ```
 
+The first multi-shot renderer is available for **imported still-image assets**. Add an `id` and project-relative `path` for each image in the project's asset manifest; every shot must reference at least one matching asset ID in its `assets` array:
+
+```json
+{
+  "schema_version": "fce.assets.v1",
+  "assets": [
+    {"id": "village_dawn", "path": "assets/village-dawn.png"},
+    {"id": "radha_closeup", "path": "assets/radha-closeup.png"}
+  ]
+}
+```
+
+Then render the timeline:
+
+```bash
+python -m fce render-storyboard --storyboard ./projects/devotional-test/storyboard.json --assets ./projects/devotional-test/asset-manifest.json --output ./exports/devotional-preview.mp4
+```
+
+This renders each shot as a separate H.264 segment and concatenates them into one MP4. It uses one still image per shot with restrained camera motion; it does not create the images or synthesize motion between different poses.
+
 ## Design principles
 
 1. ChatGPT handles creative direction and planning; the phone handles bounded rendering.
@@ -53,7 +73,7 @@ python -m fce_storyboard validate ./projects/devotional-test/storyboard.json
 
 ## Current limitations
 
-- The current renderer animates one still image; it does not yet assemble a sequence of shots.
+- A first multi-shot timeline renderer now assembles still-image shot assets into an MP4, with asset path validation, per-shot encoding, a render lease, resource checks, and duration verification. It has not yet been validated on the phone.
 - The storyboard parser creates a conservative structural draft, not semantic creative direction. ChatGPT/director input fills the creative fields.
 - Photorealistic neural image/video generation, consistent character animation, dialogue synthesis, music and full audio mixing are not part of the current phone renderer.
 - The local phone source and sample files were exported through bounded, read-only Bridge operations. The repository copy should still be independently installed and tested on a clean environment before release.
