@@ -13,13 +13,22 @@ from .jobs import JobStore
 from .renderer.timeline import render_storyboard
 
 def doctor(args) -> int:
-    report = inspect_resources(Path(args.path))
+    target = Path(args.path)
+    report = inspect_resources(target)
     report["python"] = __import__("sys").version.split()[0]
     report["fce_version"] = __version__
     report["ffmpeg"] = ffmpeg_version()
+    try:
+        safety = enforce_render_safety(target)
+        report["render_safety"] = {"status": "READY", "reason": None}
+    except SafetyError as exc:
+        report["render_safety"] = {"status": "BLOCKED", "reason": str(exc)}
     print(json.dumps(report, indent=2))
     if report["ffmpeg"] == "not found":
         print("ACTION: Install FFmpeg before attempting a video render.")
+        return 2
+    if report["render_safety"]["status"] == "BLOCKED":
+        print("ACTION: Do not render until the reported resource limit is resolved.")
         return 2
     return 0
 
