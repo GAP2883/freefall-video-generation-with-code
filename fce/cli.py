@@ -67,6 +67,18 @@ def demo(args) -> int:
         print(f"FCE stopped safely: {exc}")
         return 1
 
+def render_storyboard_command(args) -> int:
+    try:
+        result = render_storyboard(
+            Path(args.storyboard), Path(args.assets), Path(args.output), args.crf
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    except Exception as exc:
+        print(f"FCE stopped safely: {exc}")
+        return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="fce", description="Freefall Cinematic Engine")
     parser.add_argument("--version", action="version", version=f"FCE {__version__}")
@@ -81,5 +93,14 @@ def main() -> int:
     p_demo.add_argument("--fps", type=int, default=24)
     p_demo.add_argument("--seconds", type=int, default=10)
     p_demo.set_defaults(func=demo)
+    p_timeline = sub.add_parser(
+        "render-storyboard",
+        help="Render validated still-image shots from a storyboard and asset manifest"
+    )
+    p_timeline.add_argument("--storyboard", required=True, help="Storyboard JSON path")
+    p_timeline.add_argument("--assets", required=True, help="Asset manifest JSON path")
+    p_timeline.add_argument("--output", required=True, help="New MP4 output path")
+    p_timeline.add_argument("--crf", type=int, default=25)
+    p_timeline.set_defaults(func=render_storyboard_command)
     args = parser.parse_args()
     return args.func(args)
