@@ -25,7 +25,7 @@ def test_courtyard_gets_multiple_atmospheric_motes_not_water_streaks():
         {"visual_description": "Two characters speaking"},
     )
     assert vf.count("drawbox=") >= 5
-    assert "h*0.30" in vf
+    assert "h*0.3+" in vf
     assert "h*0.805" not in vf
 
 
