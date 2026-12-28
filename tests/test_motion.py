@@ -11,6 +11,9 @@ def test_motion_filter_has_visible_push_and_drift():
     assert "min(1+" in vf
     assert "sin(on/" in vf
     assert "drawbox=" in vf
+    assert "w*0.18" in vf
+    assert "iw*0.18" not in vf
+    assert "1.035" in vf
     assert "format=yuv420p" in vf
 
 
@@ -32,3 +35,14 @@ def test_invalid_motion_dimensions_are_rejected():
         pass
     else:
         raise AssertionError("Expected invalid dimensions to be rejected")
+
+
+
+def test_closeup_gets_a_stronger_but_bounded_camera_push():
+    vf = cinematic_motion_filter(
+        640, 360, 24, 120,
+        {"location": "Temple courtyard"},
+        {"shot_type": "CLOSE_UP", "visual_description": "A devotional close-up"},
+    )
+    assert "1.065" in vf
+    assert "zoompan=" in vf
