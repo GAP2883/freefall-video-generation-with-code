@@ -35,7 +35,7 @@ def _scene_plate(path: Path, shot: dict, scene: dict, seed: int, w: int, h: int)
     loc = (str(scene.get("location", "")) + " " + str(scene.get("heading", ""))).lower()
     temple = any(x in loc for x in ("temple", "मंदिर", "courtyard", "आँगन"))
     close_hands = any(x in desc for x in ("close_up", "close-up", "macro", "hands", "hand"))
-    establishing = any(x in desc for x in ("extreme_wide", "establishing", "wide", "landscape"))
+    establishing = any(x in desc for x in ("extreme_wide", "establishing", "landscape"))
     has_krishna = any(x in desc for x in ("krishna", "कृष्ण")) or any(
         any(x in str(c).lower() for x in ("krishna", "कृष्ण")) for c in scene.get("characters", [])
     )
