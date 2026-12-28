@@ -24,90 +24,135 @@ from fce_storyboard.core import validate_storyboard
 
 
 def _scene_plate(path: Path, shot: dict, scene: dict, seed: int, w: int, h: int) -> None:
-    """Draw a distinct layered dawn/temple illustration with texture and depth."""
+    """Create a shot-aware, layered devotional illustration.
+
+    Each storyboard shot gets its own camera composition. This is still a
+    procedural animatic (not neural photorealism), but it avoids reusing one
+    generic Radha/diya pose for every scene.
+    """
     rng = np.random.default_rng(seed)
-    top = np.array([25, 39, 69], dtype=np.float32)
-    bottom = np.array([224, 137, 91], dtype=np.float32)
+    desc = " ".join(str(shot.get(k, "")) for k in ("shot_type", "visual_description", "action")).lower()
+    loc = (str(scene.get("location", "")) + " " + str(scene.get("heading", ""))).lower()
+    temple = any(x in loc for x in ("temple", "मंदिर", "courtyard", "आँगन"))
+    close_hands = any(x in desc for x in ("close_up", "close-up", "macro", "hands", "hand"))
+    establishing = any(x in desc for x in ("extreme_wide", "establishing", "wide", "landscape"))
+    has_krishna = any(x in desc for x in ("krishna", "कृष्ण")) or any(
+        any(x in str(c).lower() for x in ("krishna", "कृष्ण")) for c in scene.get("characters", [])
+    )
+    has_radha = any(x in desc for x in ("radha", "राधा")) or any(
+        any(x in str(c).lower() for x in ("radha", "राधा")) for c in scene.get("characters", [])
+    )
+    # Dawn gradient with a restrained warm horizon.
+    top = np.array([18, 29, 54], dtype=np.float32)
+    bottom = np.array([226, 145, 94], dtype=np.float32)
     t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
     pixels = np.repeat((top * (1-t) + bottom*t).astype(np.uint8)[:, None, :], w, axis=1)
     img = Image.fromarray(pixels, "RGB").convert("RGBA")
+    d = ImageDraw.Draw(img, "RGBA")
+    sx, sy, radius = int(w*.73), int(h*.39), int(h*.27)
     glow = Image.new("RGBA", (w, h), (0,0,0,0))
     gd = ImageDraw.Draw(glow)
-    sx, sy, radius = int(w*.73), int(h*.43), int(h*.3)
-    for r in range(radius, 0, -10):
-        gd.ellipse((sx-r, sy-r, sx+r, sy+r), fill=(255, 181, 106, int(65*(1-r/radius))))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30)))
+    for r in range(radius, 0, -8):
+        gd.ellipse((sx-r, sy-r, sx+r, sy+r), fill=(255, 184, 111, int(48*(1-r/radius))))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
     d = ImageDraw.Draw(img, "RGBA")
-    d.ellipse((sx-39, sy-39, sx+39, sy+39), fill=(255, 224, 177, 245))
-    temple_scene = "temple" in (scene.get("location", "") + scene.get("heading", "")).lower()
-    if temple_scene:
-        d.rectangle((0, int(h*.61), w, h), fill=(143, 106, 78, 255))
-        for x in (int(w*.12), int(w*.28), int(w*.74), int(w*.9)):
-            d.rectangle((x-27, int(h*.2), x+27, int(h*.83)), fill=(153, 116, 86, 255), outline=(205, 163, 119, 255), width=4)
-            for yy in range(int(h*.24), int(h*.8), 25):
-                d.line((x-22, yy, x+22, yy), fill=(90, 68, 58, 95), width=2)
-        d.polygon([(w*.32,h*.24),(w*.5,h*.04),(w*.68,h*.24)], fill=(94,72,63,255))
-        # Courtyard stone joints and flower offerings
-        for y in range(int(h*.68), h, 32):
-            d.line((0,y,w,y), fill=(79,66,57,85), width=2)
-        for x in (w*.22,w*.8):
+    d.ellipse((sx-27, sy-27, sx+27, sy+27), fill=(255, 224, 174, 245))
+
+    # Location-specific architecture and landscape.
+    if temple:
+        d.rectangle((0, int(h*.61), w, h), fill=(139, 103, 78, 255))
+        d.polygon([(w*.25,h*.34),(w*.5,h*.08),(w*.75,h*.34)], fill=(82,62,57,255))
+        d.rectangle((w*.29,h*.31,w*.71,h*.83), fill=(174,133,98,255), outline=(225,185,137,255), width=5)
+        d.rectangle((w*.43,h*.48,w*.57,h*.83), fill=(57,43,39,255))
+        for x in (w*.18,w*.32,w*.68,w*.82):
+            d.rectangle((x-15,h*.27,x+15,h*.85), fill=(155,116,83,255), outline=(220,174,124,255), width=3)
+        for y in range(int(h*.68),h,24):
+            d.line((0,y,w,y), fill=(77,60,52,100), width=2)
+        for x in (w*.12,w*.87):
             for a in range(8):
-                ang=a*math.pi/4
-                px=x+math.cos(ang)*10; py=h*.82+math.sin(ang)*7
-                d.ellipse((px-5,py-3,px+5,py+3), fill=(219,133,99,230))
+                ang=a*math.pi/4; px=x+math.cos(ang)*9; py=h*.86+math.sin(ang)*6
+                d.ellipse((px-4,py-3,px+4,py+3), fill=(222,137,103,220))
     else:
-        # Three atmospheric mountain planes
-        for j,(base,amp,color) in enumerate(((.57,.10,(99,109,125,255)),(.66,.09,(57,78,88,255)),(.75,.06,(30,57,61,255)))):
+        for j,(base,amp,color) in enumerate(((.54,.09,(105,111,125,255)),(.64,.08,(62,83,91,255)),(.73,.055,(32,58,63,255)))):
             pts=[(0,h)]
-            for x in range(0,w+1,10):
-                y=int(h*base+math.sin(x/w*math.pi*(2.5+j*.3)+j)*h*amp+rng.normal(0,h*.012))
+            for x in range(0,w+1,8):
+                y=int(h*base+math.sin(x/w*math.pi*(2.3+j*.25)+j)*h*amp+rng.normal(0,h*.008))
                 pts.append((x,y))
             pts.append((w,h)); d.polygon(pts,fill=color)
-        # Temple silhouette
-        tx, ground=int(w*.2),int(h*.77)
-        d.rectangle((tx-34,ground-75,tx+34,ground),fill=(75,61,59,255))
-        d.polygon([(tx-45,ground-75),(tx,ground-139),(tx+45,ground-75)],fill=(57,52,57,255))
-        d.rectangle((tx-9,ground-38,tx+9,ground),fill=(27,32,38,255))
-        # River and fine ripples
-        d.polygon([(0,h*.72),(w,h*.69),(w,h),(0,h)],fill=(37,91,109,245))
-        for _ in range(360):
+        # Village roofs and temple in the far distance.
+        for x,y,scale in ((w*.08,h*.62,.75),(w*.19,h*.59,1.0),(w*.31,h*.64,.65)):
+            d.rectangle((x,y,x+42*scale,y+34*scale),fill=(99,68,55,255))
+            d.polygon([(x-5,y),(x+21*scale,y-22*scale),(x+47*scale,y)],fill=(66,49,47,255))
+        d.rectangle((w*.43,h*.52,w*.48,h*.69),fill=(74,60,55,255))
+        d.polygon([(w*.41,h*.52),(w*.455,h*.43),(w*.50,h*.52)],fill=(59,52,53,255))
+        d.polygon([(0,h*.72),(w,h*.68),(w,h),(0,h)],fill=(34,86,105,245))
+        for _ in range(220):
             x=int(rng.integers(0,w)); y=int(rng.uniform(h*.73,h))
-            length=int(rng.integers(5,42)); alpha=int(rng.integers(20,100))
-            d.line((x,y,min(w,x+length),y),fill=(198,190,165,alpha),width=1)
-        # Reeds and tree silhouettes
-        for x in list(range(0,int(w*.13),12))+list(range(int(w*.88),w,12)):
-            base=int(h*.77); th=int(rng.integers(25,95))
-            d.line((x,base,x,base-th),fill=(35,59,46,220),width=3)
-            d.ellipse((x-13,base-th-15,x+13,base-th+12),fill=(37,69,53,210))
-    # Consistent, deliberately back-facing Radha silhouette; no crude synthetic face
-    cx, gy = int(w*(.66 if not temple_scene else .61)), int(h*.86)
-    d.ellipse((cx-13,gy-158,cx+13,gy-132),fill=(83,54,48,255))
-    d.pieslice((cx-16,gy-164,cx+16,gy-128),180,360,fill=(31,25,27,255))
-    d.line((cx+12,gy-145,cx+17,gy-72,cx+12,gy-30),fill=(29,24,27,255),width=6)
-    d.polygon([(cx-17,gy-130),(cx+17,gy-130),(cx+30,gy-15),(cx-27,gy-15)],fill=(151,75,94,255))
-    d.polygon([(cx+7,gy-128),(cx+22,gy-120),(cx+39,gy-15),(cx+8,gy-15)],fill=(177,91,104,255))
-    d.line((cx+12,gy-124,cx+30,gy-18),fill=(220,180,112,255),width=3)
-    for k in range(5):
-        d.line((cx-12+k*5,gy-100,cx-17+k*6,gy-20),fill=(235,203,153,75),width=1)
-    # Diya foreground and warm flame
-    dx,dy=int(w*.49),int(h*.79)
-    d.ellipse((dx-28,dy-9,dx+28,dy+12),fill=(139,74,44,255),outline=(218,158,97,255),width=2)
-    d.ellipse((dx-21,dy-7,dx+21,dy+3),fill=(48,29,22,255))
-    d.ellipse((dx-5,dy-42,dx+5,dy-8),fill=(255,171,62,245))
-    d.ellipse((dx-2,dy-34,dx+2,dy-9),fill=(255,239,188,255))
-    # Film grain and gentle vignette
+            d.line((x,y,min(w,x+int(rng.integers(5,35)),),y),fill=(196,194,176,int(rng.integers(18,85))),width=1)
+
+    # Shot-specific camera staging. Wide shots keep the environment dominant.
+    if close_hands:
+        # Foreground hands and diya detail; no full-body character silhouette.
+        cx, cy = int(w*.5), int(h*.69)
+        d.ellipse((cx-95,cy-19,cx+95,cy+34),fill=(137,73,47,255),outline=(224,166,108,255),width=5)
+        d.ellipse((cx-72,cy-14,cx+72,cy+9),fill=(47,29,24,255))
+        d.ellipse((cx-8,cy-77,cx+8,cy-12),fill=(255,167,58,255))
+        d.ellipse((cx-3,cy-65,cx+3,cy-15),fill=(255,240,196,255))
+        d.rounded_rectangle((cx-120,cy-112,cx-18,cy-70),radius=18,fill=(177,112,88,255),outline=(226,178,145,255),width=3)
+        d.rounded_rectangle((cx+18,cy-112,cx+120,cy-70),radius=18,fill=(177,112,88,255),outline=(226,178,145,255),width=3)
+    elif establishing:
+        # No foreground character in an establishing frame.
+        pass
+    else:
+        # Place characters according to the shot's story content.
+        positions=[]
+        if has_radha and has_krishna:
+            positions=[(int(w*.37),"radha"),(int(w*.66),"krishna")]
+        elif has_krishna:
+            positions=[(int(w*.58),"krishna")]
+        elif has_radha:
+            positions=[(int(w*.62),"radha")]
+        elif temple:
+            positions=[(int(w*.62),"radha")]
+        for cx,kind in positions:
+            gy=int(h*.88)
+            if kind=="radha":
+                # Consistent rose sari, braid, gold border; three-quarter profile.
+                d.ellipse((cx-17,gy-164,cx+17,gy-128),fill=(150,102,81,255))
+                d.pieslice((cx-20,gy-172,cx+20,gy-126),180,360,fill=(30,24,28,255))
+                d.arc((cx-17,gy-166,cx+17,gy-128),190,350,fill=(232,190,150,255),width=2)
+                d.line((cx+15,gy-145,cx+23,gy-88,cx+16,gy-35),fill=(29,24,27,255),width=7)
+                d.polygon([(cx-20,gy-130),(cx+20,gy-130),(cx+47,gy-8),(cx-38,gy-8)],fill=(151,76,96,255))
+                d.polygon([(cx+8,gy-127),(cx+22,gy-119),(cx+48,gy-8),(cx+12,gy-8)],fill=(184,101,117,255))
+                d.line((cx+13,gy-125,cx+39,gy-10),fill=(235,197,126,255),width=4)
+                d.ellipse((cx-20,gy-104,cx-13,gy-97),fill=(219,177,119,255))
+            else:
+                # Krishna: soft blue complexion, yellow garments, peacock feather.
+                d.ellipse((cx-19,gy-168,cx+19,gy-128),fill=(91,151,190,255),outline=(164,207,226,255),width=2)
+                d.arc((cx-20,gy-174,cx+20,gy-126),185,355,fill=(27,35,50,255),width=8)
+                d.polygon([(cx+5,gy-169),(cx+18,gy-206),(cx+27,gy-168)],fill=(34,112,91,255))
+                d.ellipse((cx+14,gy-201,cx+27,gy-188),fill=(48,111,143,255),outline=(219,185,99,255),width=2)
+                d.polygon([(cx-20,gy-128),(cx+20,gy-128),(cx+37,gy-8),(cx-35,gy-8)],fill=(224,177,65,255))
+                d.polygon([(cx-5,gy-122),(cx+6,gy-122),(cx+14,gy-8),(cx-15,gy-8)],fill=(245,213,115,255))
+                d.line((cx-14,gy-117,cx-23,gy-35),fill=(87,151,190,255),width=9)
+                d.line((cx+14,gy-117,cx+25,gy-35),fill=(87,151,190,255),width=9)
+                d.line((cx-20,gy-72,cx+22,gy-72),fill=(115,75,44,255),width=4)
+        # Small foreground diya motif only in devotional riverbank scenes.
+        if not temple and has_radha and not has_krishna:
+            dx,dy=int(w*.28),int(h*.79)
+            d.ellipse((dx-21,dy-7,dx+21,dy+9),fill=(140,73,43,255),outline=(224,163,102,255),width=2)
+            d.ellipse((dx-3,dy-31,dx+3,dy-5),fill=(255,174,63,255))
+
+    # Soft grain, restrained vignette, and gentle atmospheric finish.
     arr=np.asarray(img.convert("RGB"),dtype=np.float32)
-    arr=np.clip(arr+rng.normal(0,3.2,(h,w,1)),0,255).astype(np.uint8)
+    arr=np.clip(arr+rng.normal(0,2.2,(h,w,1)),0,255).astype(np.uint8)
     img=Image.fromarray(arr,"RGB")
     vign=Image.new("L",(w,h),0); vd=ImageDraw.Draw(vign)
-    vd.ellipse((-w*.1,-h*.2,w*1.1,h*1.2),fill=180)
-    vign=vign.filter(ImageFilter.GaussianBlur(75))
-    shade=Image.new("RGB",(w,h),(12,17,27))
-    img=Image.composite(img,shade, vign)
+    vd.ellipse((-w*.12,-h*.18,w*1.12,h*1.18),fill=185)
+    vign=vign.filter(ImageFilter.GaussianBlur(max(18,int(w*.06))))
+    img=Image.composite(img,Image.new("RGB",(w,h),(10,15,25)),vign)
     path.parent.mkdir(parents=True,exist_ok=True)
     img.save(path)
-
-
 def _write_stereo_wav(path: Path, duration: float, rate: int = 44100) -> None:
     n=int(duration*rate); t=np.arange(n,dtype=np.float32)/rate
     drone=.045*np.sin(2*np.pi*110*t)+.025*np.sin(2*np.pi*164.81*t)+.018*np.sin(2*np.pi*220*t)
