@@ -11,8 +11,9 @@ def test_motion_filter_has_visible_push_and_drift():
     assert "min(1+" in vf
     assert "sin(on/" in vf
     assert "drawbox=" in vf
-    assert "w*0.18" in vf
-    assert "iw*0.18" not in vf
+    # Riverbank scenes use moving water highlights, not courtyard motes.
+    assert "mod(t*72,w+64)" in vf
+    assert "h*0.805" in vf
     assert "1.035" in vf
     assert "format=yuv420p" in vf
 
