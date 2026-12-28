@@ -14,13 +14,21 @@ def cinematic_motion_filter(width: int, height: int, fps: int, frames: int,
         raise ValueError("Motion filter dimensions, FPS and frames must be positive.")
 
     span = max(frames - 1, 1)
-    zoom_step = 0.055 / span
+    shot_type = str(shot.get("shot_type", "")).upper().replace("-", "_")
+    zoom_gain = {
+        "ESTABLISHING": 0.035,
+        "WIDE": 0.035,
+        "MEDIUM": 0.05,
+        "CLOSE_UP": 0.065,
+        "DETAIL": 0.07,
+    }.get(shot_type, 0.045)
+    zoom_step = zoom_gain / span
     period = max(fps * 4, frames)
     vf = (
         f"scale={width}:{height}:force_original_aspect_ratio=increase,"
         f"crop={width}:{height},"
         "zoompan="
-        f"z='min(1+{zoom_step:.12f}*on,1.055)':"
+        f"z='min(1+{zoom_step:.12f}*on,{1 + zoom_gain:.3f})':"
         f"x='iw/2-(iw/zoom/2)+sin(on/{period}*PI*2)*iw*0.006':"
         f"y='ih/2-(ih/zoom/2)+cos(on/{period}*PI*2)*ih*0.004':"
         f"d=1:s={width}x{height}:fps={fps}"
