@@ -11,6 +11,7 @@ from .image_studio.landscape import generate_landscape
 from .renderer.ffmpeg import ffmpeg_version, render_still_to_video
 from .jobs import JobStore
 from .renderer.timeline import render_storyboard
+from .thermal_diagnostics import thermal_diagnostics
 
 def doctor(args) -> int:
     target = Path(args.path)
@@ -88,10 +89,20 @@ def render_storyboard_command(args) -> int:
         return 1
 
 
+def thermal_diagnose(args) -> int:
+    print(json.dumps(thermal_diagnostics(), indent=2))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="fce", description="Freefall Cinematic Engine")
     parser.add_argument("--version", action="version", version=f"FCE {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    p_thermal = sub.add_parser(
+        "thermal-diagnose",
+        help="Read-only raw thermal-zone metadata diagnostic"
+    )
+    p_thermal.set_defaults(func=thermal_diagnose)
     p_doctor = sub.add_parser("doctor", help="Read-only device and dependency check")
     p_doctor.add_argument("--path", default=".")
     p_doctor.set_defaults(func=doctor)
