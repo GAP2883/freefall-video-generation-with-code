@@ -8,7 +8,7 @@ Provide a script; ChatGPT acts as creative director, prepares a validated storyb
 
 ## Repository contents
 
-- `fce/` — phone-side procedural image generator, resource safety checks, job store, FFmpeg still-image renderer and CLI.
+- `fce/` — phone-side procedural image and environment generators, optional parallax/character/effects pipeline, resource safety checks, job store and FFmpeg renderer.
 - `fce_storyboard/` — offline script-to-storyboard drafting, validation and Markdown reporting utility.
 - `tests/` — original phone-side tests for landscape output, resource inspection and thermal sensor filtering.
 - `phone-projects/devotional-test/` — source Hindi script, initial structural storyboard, director-edited storyboard, report and asset manifest exported from the phone.
@@ -87,3 +87,14 @@ This renders each shot as a separate H.264 segment and concatenates them into on
 ## License
 
 No license has been selected yet. Until one is added, normal copyright applies.
+
+## Integrated FCE v5–v8 development branch
+
+The draft branch `feature/fce-v5-v8-integrated` adds optional development modules:
+
+- **v5 environments:** transparent procedural dressing plates for forest, desert, temple, village and mountain; select a shot's `biome` field when using parallax mode.
+- **v6 characters:** streamed stylized 2D rig clips (walk/run/idle/wave); select `render_mode: "PARALLAX_CHARACTER"` and a `character` object on the shot. This is not photorealistic character synthesis.
+- **v7 director:** set `creative_direction.auto_director: true` to add heuristic camera and continuity metadata. Review all choices; this is deterministic rule-based direction, not semantic AI.
+- **v8 effects:** select allowlisted `effects` per parallax shot: `rain`, `snow`, `embers`, `film_grain`, `vignette`, `warm_grade`, `cool_grade`.
+
+These capabilities are optional and not yet validated as an end-to-end phone render. Existing resource gates and output verification remain mandatory. Run unit tests and phone diagnostics before any render; begin at 640x360 / 24 fps / 15 seconds.

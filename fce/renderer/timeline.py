@@ -17,6 +17,10 @@ from typing import Any
 from fce.jobs import JobStore
 from fce.motion import cinematic_motion_filter
 from fce.image_studio.parallax import generate_parallax_layers, render_parallax_shot
+from fce.character import render_character_clip
+from fce.image_studio.environment import generate_environment
+from fce.director import direct_storyboard
+from PIL import Image
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -113,6 +117,8 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
     errors = validate_storyboard(plan)
     if errors:
         raise ValueError("Invalid storyboard: " + "; ".join(errors[:8]))
+    if bool(plan.get("creative_direction", {}).get("auto_director", False)):
+        plan = direct_storyboard(plan)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
     scene_by_shot = {
@@ -149,13 +155,53 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     total_frames += frames
                     segment = workdir / f"shot-{index:04d}.mp4"
                     scene = scene_by_shot.get(shot["shot_id"], {})
-                    if str(shot.get("render_mode", "")).upper() == "PARALLAX":
+                    render_mode = str(shot.get("render_mode", "")).upper()
+                    if render_mode in {"PARALLAX", "PARALLAX_CHARACTER"}:
                         layer_dir = workdir / f"layers-{index:04d}"
                         layers = generate_parallax_layers(
                             layer_dir, width, height,
                             seed=int(shot.get("seed", index * 29))
                         )
-                        render_parallax_shot(layers, segment, width, height, fps, frames, crf)
+                        biome = shot.get("biome")
+                        if biome:
+                            dressing = generate_environment(
+                                layer_dir / f"environment-{biome}.png",
+                                width, height, str(biome),
+                                seed=int(shot.get("seed", index * 29))
+                            )
+                            with Image.open(layers["foreground"]).convert("RGBA") as base_layer:
+                                with Image.open(dressing).convert("RGBA") as dressing_layer:
+                                    Image.alpha_composite(base_layer, dressing_layer).save(
+                                        layers["foreground"], optimize=True
+                                    )
+                        effects = shot.get("effects", [])
+                        if not isinstance(effects, list):
+                            raise ValueError("shot.effects must be an array of allowlisted effects.")
+                        if render_mode == "PARALLAX_CHARACTER":
+                            base_video = workdir / f"base-{index:04d}.mp4"
+                            character_video = workdir / f"character-{index:04d}.mov"
+                            render_parallax_shot(layers, base_video, width, height, fps, frames, crf, effects)
+                            character = shot.get("character", {})
+                            if not isinstance(character, dict):
+                                raise ValueError("shot.character must be an object.")
+                            render_character_clip(
+                                character_video, width, height, fps, frames,
+                                action=str(character.get("action", "walk")),
+                                x_position=float(character.get("x_position", .52)),
+                                scale=float(character.get("scale", 1.0))
+                            )
+                            result = subprocess.run(
+                                [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                                 "-i", str(base_video), "-i", str(character_video),
+                                 "-filter_complex", "[0:v][1:v]overlay=shortest=1:format=auto,format=yuv420p[v]",
+                                 "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+                                 "-crf", str(crf), "-pix_fmt", "yuv420p", "-r", str(fps), str(segment)],
+                                capture_output=True, text=True, timeout=300
+                            )
+                            if result.returncode != 0 or not segment.is_file():
+                                raise RuntimeError(f"Character composite failed: {(result.stderr or result.stdout)[-1200:]}")
+                        else:
+                            render_parallax_shot(layers, segment, width, height, fps, frames, crf, effects)
                     else:
                         vf = cinematic_motion_filter(width, height, fps, frames, scene, shot)
                         cmd = [
