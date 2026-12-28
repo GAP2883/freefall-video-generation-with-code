@@ -33,7 +33,7 @@ def _scene_plate(path: Path, shot: dict, scene: dict, seed: int, w: int, h: int)
     rng = np.random.default_rng(seed)
     desc = " ".join(str(shot.get(k, "")) for k in ("shot_type", "visual_description", "action")).lower()
     loc = (str(scene.get("location", "")) + " " + str(scene.get("heading", ""))).lower()
-    temple = any(x in loc for x in ("temple", "मंदिर", "courtyard", "आँगन"))
+    temple = any(x in loc for x in ("temple courtyard", "temple interior", "temple grounds", "मंदिर का आँगन", "मंदिर प्रांगण"))
     close_hands = any(x in desc for x in ("close_up", "close-up", "macro", "hands", "hand"))
     establishing = any(x in desc for x in ("extreme_wide", "establishing", "landscape"))
     has_krishna = any(x in desc for x in ("krishna", "कृष्ण")) or any(
