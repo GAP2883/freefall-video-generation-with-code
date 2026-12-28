@@ -1,0 +1,35 @@
+name: FCE V8 geometry lab
+on:
+  push:
+    branches:
+      - feature/environment-v8-3d-lab
+    paths:
+      - environment_renderer_v8_lab.py
+      - .github/workflows/v8-geometry-lab.yml
+  workflow_dispatch:
+jobs:
+  render-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install minimal renderer dependencies
+        run: python -m pip install "Pillow>=10,<13" "numpy>=1.26,<3"
+      - name: Compile
+        run: python -m py_compile environment_renderer_v8_lab.py
+      - name: Render bounded 640x360 scene
+        run: python environment_renderer_v8_lab.py --output /tmp/fce-v8-lab.png --width 640 --height 360
+      - name: Verify PNG dimensions and non-empty output
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p=Path("/tmp/fce-v8-lab.png")
+          im=Image.open(p)
+          assert im.size == (640, 360), im.size
+          assert p.stat().st_size > 10000, p.stat().st_size
+          print({"size": im.size, "bytes": p.stat().st_size, "mode": im.mode})
+          PY
