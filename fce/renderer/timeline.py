@@ -18,6 +18,9 @@ from fce.jobs import JobStore
 from fce.motion import cinematic_motion_filter
 from fce.image_studio.parallax import generate_parallax_layers, render_parallax_shot
 from fce.character import render_character_clip
+from fce.image_studio.environment import generate_environment
+from fce.director import direct_storyboard
+from PIL import Image
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -114,6 +117,8 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
     errors = validate_storyboard(plan)
     if errors:
         raise ValueError("Invalid storyboard: " + "; ".join(errors[:8]))
+    if bool(plan.get("creative_direction", {}).get("auto_director", False)):
+        plan = direct_storyboard(plan)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
     scene_by_shot = {
@@ -157,6 +162,18 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                             layer_dir, width, height,
                             seed=int(shot.get("seed", index * 29))
                         )
+                        biome = shot.get("biome")
+                        if biome:
+                            dressing = generate_environment(
+                                layer_dir / f"environment-{biome}.png",
+                                width, height, str(biome),
+                                seed=int(shot.get("seed", index * 29))
+                            )
+                            with Image.open(layers["foreground"]).convert("RGBA") as base_layer:
+                                with Image.open(dressing).convert("RGBA") as dressing_layer:
+                                    Image.alpha_composite(base_layer, dressing_layer).save(
+                                        layers["foreground"], optimize=True
+                                    )
                         effects = shot.get("effects", [])
                         if not isinstance(effects, list):
                             raise ValueError("shot.effects must be an array of allowlisted effects.")
