@@ -17,6 +17,7 @@ from typing import Any
 from fce.jobs import JobStore
 from fce.motion import cinematic_motion_filter
 from fce.image_studio.parallax import generate_parallax_layers, render_parallax_shot
+from fce.character import render_character_clip
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -149,13 +150,41 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     total_frames += frames
                     segment = workdir / f"shot-{index:04d}.mp4"
                     scene = scene_by_shot.get(shot["shot_id"], {})
-                    if str(shot.get("render_mode", "")).upper() == "PARALLAX":
+                    render_mode = str(shot.get("render_mode", "")).upper()
+                    if render_mode in {"PARALLAX", "PARALLAX_CHARACTER"}:
                         layer_dir = workdir / f"layers-{index:04d}"
                         layers = generate_parallax_layers(
                             layer_dir, width, height,
                             seed=int(shot.get("seed", index * 29))
                         )
-                        render_parallax_shot(layers, segment, width, height, fps, frames, crf)
+                        effects = shot.get("effects", [])
+                        if not isinstance(effects, list):
+                            raise ValueError("shot.effects must be an array of allowlisted effects.")
+                        if render_mode == "PARALLAX_CHARACTER":
+                            base_video = workdir / f"base-{index:04d}.mp4"
+                            character_video = workdir / f"character-{index:04d}.mov"
+                            render_parallax_shot(layers, base_video, width, height, fps, frames, crf, effects)
+                            character = shot.get("character", {})
+                            if not isinstance(character, dict):
+                                raise ValueError("shot.character must be an object.")
+                            render_character_clip(
+                                character_video, width, height, fps, frames,
+                                action=str(character.get("action", "walk")),
+                                x_position=float(character.get("x_position", .52)),
+                                scale=float(character.get("scale", 1.0))
+                            )
+                            result = subprocess.run(
+                                [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                                 "-i", str(base_video), "-i", str(character_video),
+                                 "-filter_complex", "[0:v][1:v]overlay=shortest=1:format=auto,format=yuv420p[v]",
+                                 "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+                                 "-crf", str(crf), "-pix_fmt", "yuv420p", "-r", str(fps), str(segment)],
+                                capture_output=True, text=True, timeout=300
+                            )
+                            if result.returncode != 0 or not segment.is_file():
+                                raise RuntimeError(f"Character composite failed: {(result.stderr or result.stdout)[-1200:]}")
+                        else:
+                            render_parallax_shot(layers, segment, width, height, fps, frames, crf, effects)
                     else:
                         vf = cinematic_motion_filter(width, height, fps, frames, scene, shot)
                         cmd = [
