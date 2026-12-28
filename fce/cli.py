@@ -12,6 +12,7 @@ from .renderer.ffmpeg import ffmpeg_version, render_still_to_video
 from .jobs import JobStore
 from .renderer.timeline import render_storyboard
 from .thermal_diagnostics import thermal_diagnostics
+from .production import render_production
 
 def doctor(args) -> int:
     target = Path(args.path)
@@ -114,6 +115,22 @@ def main() -> int:
     p_demo.add_argument("--fps", type=int, default=24)
     p_demo.add_argument("--seconds", type=int, default=10)
     p_demo.set_defaults(func=demo)
+    p_production = sub.add_parser(
+        "render-production",
+        help="Render a bounded, locally generated voiced production preview"
+    )
+    p_production.add_argument("--storyboard", required=True, help="Director storyboard JSON path")
+    p_production.add_argument("--output", required=True, help="New MP4 output path")
+    p_production.add_argument("--crf", type=int, default=21)
+    def production_command(args) -> int:
+        try:
+            result = render_production(Path(args.storyboard), Path(args.output), args.crf)
+            print(json.dumps(result, indent=2))
+            return 0
+        except Exception as exc:
+            print(f"FCE stopped safely: {exc}")
+            return 1
+    p_production.set_defaults(func=production_command)
     p_timeline = sub.add_parser(
         "render-storyboard",
         help="Render validated still-image shots from a storyboard and asset manifest"

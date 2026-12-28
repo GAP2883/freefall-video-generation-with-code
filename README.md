@@ -76,7 +76,7 @@ This renders each shot as a separate H.264 segment and concatenates them into on
 
 - The multi-shot timeline renderer supports imported still-image assets only. It validates project-contained asset paths, limits phone renders to 30 shots / 60 seconds / 1280×720 / 30 fps, uses a single-render lease, checks resources, and verifies the final MP4. The renderer has not yet been validated end-to-end on the phone.
 - The storyboard parser creates a conservative structural draft, not semantic creative direction. ChatGPT/director input fills the creative fields.
-- Photorealistic neural image/video generation, consistent character animation, dialogue synthesis, music and full audio mixing are not part of the current phone renderer.
+- The production-preview branch adds locally drawn textured scene plates, Hindi eSpeak dialogue, a synthesized audio bed, and mandatory audio/video verification. The visuals remain stylized procedural illustrations, not photorealistic footage; body/face animation and lip-sync are not implemented.
 - The local phone source and sample files were exported through bounded, read-only Bridge operations. The repository copy should still be independently installed and tested on a clean environment before release.
 
 ## Related projects
