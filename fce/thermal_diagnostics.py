@@ -16,7 +16,7 @@ def _read(path: Path) -> str | None:
     return value[:512]
 
 
-def thermal_diagnostics(base: Path = THERMAL_ROOT) -> dict:
+def thermal_diagnostics(base: Path = THERMAL_ROOT, zone_filter: str | None = None) -> dict:
     """Read thermal sysfs metadata without changing device state."""
     zones: list[dict] = []
     try:
@@ -24,6 +24,8 @@ def thermal_diagnostics(base: Path = THERMAL_ROOT) -> dict:
     except OSError:
         candidates = []
 
+    if zone_filter:
+        candidates = [p for p in candidates if p.name == zone_filter or _read(p / "type") == zone_filter.lower()]
     for zone in candidates[:MAX_ZONES]:
         name = _read(zone / "type")
         raw = _read(zone / "temp")
