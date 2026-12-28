@@ -11,12 +11,14 @@ import math
 import shutil
 import subprocess
 import tempfile
+import uuid
 import wave
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from fce.jobs import JobStore
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -140,7 +142,7 @@ def _voice_tracks(plan: dict, work: Path) -> list[tuple[Path,int]]:
     return tracks
 
 
-def render_production(storyboard: Path, output: Path, crf: int=21) -> dict:
+def _render_production_unlocked(storyboard: Path, output: Path, crf: int=21) -> dict:
     storyboard=storyboard.expanduser().resolve(); output=output.expanduser().resolve()
     if output.exists(): raise FileExistsError(f"Refusing to overwrite: {output}")
     if not 18<=crf<=28: raise ValueError("CRF must be between 18 and 28.")
@@ -182,6 +184,7 @@ def render_production(storyboard: Path, output: Path, crf: int=21) -> dict:
         for i,(wav,delay) in enumerate(voices):
             inputs.extend(["-i",str(wav)]); filters.append(f"[{i+2}:a]adelay={delay}|{delay},volume=1.3[v{i}]"); labels.append(f"[v{i}]")
         filters.append("".join(labels)+f"amix=inputs={len(labels)}:duration=first,alimiter=limit=0.92[aout]")
+        enforce_render_safety(output.parent)
         final=output.parent/(output.name+".partial")
         if final.exists(): raise FileExistsError(f"Partial output exists; refusing to touch: {final}")
         p=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-y",*inputs,"-filter_complex",";".join(filters),
@@ -202,3 +205,22 @@ def render_production(storyboard: Path, output: Path, crf: int=21) -> dict:
             "audio":"Hindi eSpeak dialogue + locally synthesized drone/ambience",
             "visual_style":"textured procedural illustration; not photorealistic",
             "resources_before_render":preflight}
+
+
+def render_production(storyboard: Path, output: Path, crf: int=21) -> dict:
+    """Serialize production jobs with FCE's SQLite render lease."""
+    output = output.expanduser().resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    store = JobStore(output.parent / (output.stem + "_fce_project") / "database" / "jobs.sqlite3")
+    job_id = "fce-" + uuid.uuid4().hex[:12]
+    store.create(job_id, "voiced_production_preview", str(output))
+    store.update(job_id, "RUNNING", "Generating procedural shot plates and voiced preview.")
+    try:
+        with store.render_lease(job_id):
+            result = _render_production_unlocked(storyboard, output, crf)
+        store.update(job_id, "COMPLETED", "Audio/video MP4 verified.")
+        result["job_id"] = job_id
+        return result
+    except Exception as exc:
+        store.update(job_id, "FAILED", str(exc))
+        raise
