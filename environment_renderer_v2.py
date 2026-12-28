@@ -204,6 +204,9 @@ def render(width=1920,height=1080,seed=23):
     n=fractal_noise(w,h,seed+17)
     water_rgb[top:,:,:]+=((n[top:,:]-.5)*17)[:,:,None]
     water=Image.fromarray(np.uint8(np.clip(water_rgb,0,255)),"RGB").convert("RGBA")
+    water.putalpha(Image.new("L",(w,h),0))
+    alpha=np.zeros((h,w),dtype=np.uint8); alpha[top:,:]=255
+    water.putalpha(Image.fromarray(alpha,"L"))
     water=draw_water(water,w,h,seed)
     scene=Image.alpha_composite(scene,water)
     # River mist: thin broken layers, not opaque white bands
