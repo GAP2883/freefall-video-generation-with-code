@@ -6,6 +6,10 @@ Provide a script; ChatGPT acts as creative director, prepares a validated storyb
 
 > **Current status:** The phone-side FCE v0.1.1 source and FCE Storyboard v0.2.0 source are mirrored here. The original still-image renderer has passed a 2-second 720p H.264 phone smoke test. A separate multi-shot timeline renderer is now implemented in this repository and has CLI/unit-test coverage in CI; it assembles imported still images with restrained camera motion. It has **not yet passed an end-to-end render on the phone**. The Bridge provides authenticated storyboard transfer and bounded read-only source export.
 
+## Environment renderer V6
+
+A photograph-first Vrindavan environment renderer is available as `environment_renderer_v6.py`. It uses a real local ghat photograph as the complete scene plate, applies restrained photographic finishing, and fails clearly if no source photograph is available. See [docs/environment-v6.md](docs/environment-v6.md).
+
 ## Repository contents
 
 - `fce/` — phone-side procedural image generator, resource safety checks, job store, FFmpeg still-image renderer and CLI.
