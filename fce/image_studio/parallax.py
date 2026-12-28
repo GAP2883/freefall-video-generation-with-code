@@ -113,7 +113,7 @@ def generate_parallax_layers(output_dir: Path, width: int = 640,
 
 
 def render_parallax_shot(layers: dict[str, Path], output: Path, width: int,
-                         height: int, fps: int, frames: int, crf: int = 25) -> Path:
+                         height: int, fps: int, frames: int, crf: int = 25, effects: list[str] | None = None) -> Path:
     """Render a parallax shot with bounded multi-plane camera movement."""
     if min(width, height, fps, frames) <= 0 or width > 1280 or height > 720 or fps > 30:
         raise ValueError("Invalid or over-limit parallax render settings.")
@@ -139,6 +139,8 @@ def render_parallax_shot(layers: dict[str, Path], output: Path, width: int,
             f"y='(ih-oh)/2+cos(t*0.24+{idx})*{margin*speed*.35:.3f}',"
             f"format=rgba,setpts=PTS-STARTPTS[p{idx}]"
         )
+    from fce.effects import build_effect_filters
+    effect_filter = build_effect_filters(effects or [], width, height)
     filters += [
         "[p0][p1]overlay=shortest=1:format=auto[m1]",
         "[m1][p2]overlay=shortest=1:format=auto,"
@@ -153,7 +155,7 @@ def render_parallax_shot(layers: dict[str, Path], output: Path, width: int,
         "eq=contrast=1.08:saturation=1.12:brightness=0.006,"
         "colorbalance=rs=0.012:bs=-0.010,vignette=PI/5,"
         "unsharp=5:5:0.22:3:3:0,noise=alls=1:allf=t+u,"
-        "format=yuv420p[vout]"
+        (effect_filter + "," if effect_filter else "") + "format=yuv420p[vout]"
     ]
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
     for name in required:
