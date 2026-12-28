@@ -189,7 +189,7 @@ def _render_production_unlocked(storyboard: Path, output: Path, crf: int=21) -> 
         if final.exists(): raise FileExistsError(f"Partial output exists; refusing to touch: {final}")
         p=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-y",*inputs,"-filter_complex",";".join(filters),
                           "-map","0:v:0","-map","[aout]","-c:v","copy","-c:a","aac","-b:a","128k","-shortest",
-                          "-movflags","+faststart",str(final)],capture_output=True,text=True,timeout=600)
+                          "-movflags","+faststart","-f","mp4",str(final)],capture_output=True,text=True,timeout=600)
         if p.returncode: final.unlink(missing_ok=True); raise RuntimeError(f"Audio mix failed: {(p.stderr or p.stdout)[-1000:]}")
         probe=subprocess.run([ffprobe,"-v","error","-show_entries","format=duration:stream=codec_type,codec_name,width,height","-of","json",str(final)],capture_output=True,text=True,timeout=30)
         if probe.returncode: final.unlink(missing_ok=True); raise RuntimeError("ffprobe could not verify the output.")
