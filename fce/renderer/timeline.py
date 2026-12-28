@@ -16,6 +16,7 @@ from typing import Any
 
 from fce.jobs import JobStore
 from fce.motion import cinematic_motion_filter
+from fce.image_studio.parallax import generate_parallax_layers, render_parallax_shot
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -148,19 +149,27 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     total_frames += frames
                     segment = workdir / f"shot-{index:04d}.mp4"
                     scene = scene_by_shot.get(shot["shot_id"], {})
-                    vf = cinematic_motion_filter(width, height, fps, frames, scene, shot)
-                    cmd = [
-                        ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                        "-loop", "1", "-framerate", str(fps), "-i", str(image),
-                        "-vf", vf, "-frames:v", str(frames), "-an",
-                        "-c:v", "libx264", "-preset", "ultrafast", "-crf", str(crf),
-                        "-pix_fmt", "yuv420p", "-r", str(fps), str(segment)
-                    ]
-                    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-                    if result.returncode != 0 or not segment.is_file():
-                        raise RuntimeError(
-                            f"Shot {shot['shot_id']} failed: {(result.stderr or result.stdout)[-1200:]}"
+                    if str(shot.get("render_mode", "")).upper() == "PARALLAX":
+                        layer_dir = workdir / f"layers-{index:04d}"
+                        layers = generate_parallax_layers(
+                            layer_dir, width, height,
+                            seed=int(shot.get("seed", index * 29))
                         )
+                        render_parallax_shot(layers, segment, width, height, fps, frames, crf)
+                    else:
+                        vf = cinematic_motion_filter(width, height, fps, frames, scene, shot)
+                        cmd = [
+                            ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                            "-loop", "1", "-framerate", str(fps), "-i", str(image),
+                            "-vf", vf, "-frames:v", str(frames), "-an",
+                            "-c:v", "libx264", "-preset", "ultrafast", "-crf", str(crf),
+                            "-pix_fmt", "yuv420p", "-r", str(fps), str(segment)
+                        ]
+                        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                        if result.returncode != 0 or not segment.is_file():
+                            raise RuntimeError(
+                                f"Shot {shot['shot_id']} failed: {(result.stderr or result.stdout)[-1200:]}"
+                            )
                     segments.append(segment)
 
                 concat_file = workdir / "concat.txt"
@@ -180,15 +189,49 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                         f"Temporary output already exists; refusing to touch it: {temp_path}"
                     )
                 owns_temp_path = True
-                result = subprocess.run(
-                    [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                     "-f", "concat", "-safe", "0", "-i", str(concat_file),
-                     "-c", "copy", "-movflags", "+faststart", str(temp_path)],
-                    capture_output=True, text=True, timeout=600
-                )
+                transition = float(plan["format"].get("transition_seconds", 0))
+                if not 0 <= transition <= 1:
+                    raise ValueError("transition_seconds must be between 0 and 1.")
+                if transition and len(segments) > 1:
+                    durations = [round(float(shot["duration_seconds"]), 6)
+                                 for shot, _ in shots]
+                    if any(transition >= duration for duration in durations):
+                        raise ValueError("Each shot must be longer than its cross-fade.")
+                    inputs = []
+                    graph = []
+                    for segment in segments:
+                        inputs += ["-i", str(segment)]
+                    current = "[0:v]"
+                    elapsed = durations[0]
+                    for idx in range(1, len(segments)):
+                        out_label = f"[xf{idx}]"
+                        offset = elapsed - transition * idx
+                        graph.append(
+                            f"{current}[{idx}:v]xfade=transition=fade:"
+                            f"duration={transition:.6f}:offset={offset:.6f}{out_label}"
+                        )
+                        current = out_label
+                        elapsed += durations[idx]
+                    graph.append(f"{current}format=yuv420p[vout]")
+                    result = subprocess.run(
+                        [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                         *inputs, "-filter_complex", ";".join(graph),
+                         "-map", "[vout]", "-an", "-r", str(fps),
+                         "-c:v", "libx264", "-preset", "ultrafast", "-crf", str(crf),
+                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(temp_path)],
+                        capture_output=True, text=True, timeout=600
+                    )
+                    expected = sum(durations) - transition * (len(segments) - 1)
+                else:
+                    result = subprocess.run(
+                        [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                         "-f", "concat", "-safe", "0", "-i", str(concat_file),
+                         "-c", "copy", "-movflags", "+faststart", str(temp_path)],
+                        capture_output=True, text=True, timeout=600
+                    )
+                    expected = total_frames / fps
                 if result.returncode != 0 or not temp_path.is_file():
                     raise RuntimeError(f"Timeline assembly failed: {(result.stderr or result.stdout)[-1600:]}")
-                expected = total_frames / fps
                 actual = _probe_duration(ffprobe, temp_path)
                 if temp_path.stat().st_size < 10_000 or abs(actual - expected) > max(0.25, 1 / fps):
                     raise RuntimeError(
