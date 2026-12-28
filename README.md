@@ -26,6 +26,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install -e .
 python -m fce doctor
+python -m fce thermal-diagnose
 ```
 
 Create a bounded local demo:
