@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from fce.jobs import JobStore
+from fce.motion import cinematic_motion_filter
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -210,9 +211,7 @@ def _render_production_unlocked(storyboard: Path, output: Path, crf: int=21) -> 
             plate=work/f"plate-{i:03d}.png"
             _scene_plate(plate,shot,scene,i*137,w,h)
             segment=work/f"shot-{i:03d}.mp4"; frames=round(float(shot["duration_seconds"])*fps)
-            vf=(f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},"
-                f"zoompan=z='min(zoom+0.0006,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d=1:s={w}x{h}:fps={fps},format=yuv420p")
+            vf=cinematic_motion_filter(w,h,fps,frames,scene,shot)
             p=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-y","-loop","1","-i",str(plate),"-vf",vf,
                               "-frames:v",str(frames),"-an","-c:v","libx264","-preset","ultrafast","-crf",str(crf),
                               "-pix_fmt","yuv420p","-r",str(fps),str(segment)],capture_output=True,text=True,timeout=300)
