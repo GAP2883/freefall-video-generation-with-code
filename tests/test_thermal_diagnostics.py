@@ -23,6 +23,9 @@ def test_diagnostics_preserve_raw_values_and_trip_points(tmp_path: Path):
     assert item["trip_points"] == [
         {"index": "0", "temp_raw": "85000", "type": "passive"}
     ]
+    focused = thermal_diagnostics(tmp_path, zone_filter="soc")
+    assert focused["zone_count"] == 1
+    assert focused["zones"][0]["zone"] == "thermal_zone64"
 
 
 def test_diagnostics_skip_unreadable_empty_zones(tmp_path: Path):
