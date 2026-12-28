@@ -40,6 +40,15 @@ def generate_parallax_layers(output_dir: Path, width: int = 640,
     bg = Image.alpha_composite(bg, glow.filter(ImageFilter.GaussianBlur(max(5, radius//4))))
     ImageDraw.Draw(bg).ellipse((sx-16, sy-16, sx+16, sy+16),
                                fill=(255, 224, 174, 245))
+    # Soft cloud wisps add scale and atmospheric depth without heavy assets.
+    clouds = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(clouds)
+    for cx, cy, span in ((.20, .27, .13), (.47, .20, .10), (.82, .31, .16)):
+        x0, y0 = int(width*cx), int(height*cy)
+        rx, ry = int(width*span), max(4, int(height*.018))
+        cd.ellipse((x0-rx, y0-ry, x0+rx, y0+ry),
+                   fill=(211, 183, 174, 30))
+    bg = Image.alpha_composite(bg, clouds.filter(ImageFilter.GaussianBlur(9)))
 
     # Middle plane: distant ridges with transparent sky.
     mid = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -55,6 +64,14 @@ def generate_parallax_layers(output_dir: Path, width: int = 640,
             pts.append((int(x), int(y)))
         pts.append((width, height))
         md.polygon(pts, fill=color)
+    # Thin valley mist sits between the ridges and foreground.
+    mist = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    mist_draw = ImageDraw.Draw(mist)
+    for band in range(3):
+        yy = int(height*(.70 + band*.045))
+        mist_draw.ellipse((-width*.12, yy-height*.025, width*1.12, yy+height*.025),
+                          fill=(196, 211, 211, 22-band*4))
+    mid = Image.alpha_composite(mid, mist.filter(ImageFilter.GaussianBlur(10)))
 
     # Foreground: tree silhouettes and a tapered river with restrained glints.
     fg = Image.new("RGBA", (width, height), (0, 0, 0, 0))
