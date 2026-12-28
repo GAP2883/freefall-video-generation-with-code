@@ -12,6 +12,7 @@ from .renderer.ffmpeg import ffmpeg_version, render_still_to_video
 from .jobs import JobStore
 from .renderer.timeline import render_storyboard
 from .thermal_diagnostics import thermal_diagnostics
+from .production import render_production
 
 def doctor(args) -> int:
     target = Path(args.path)
