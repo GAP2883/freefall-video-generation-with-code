@@ -46,7 +46,7 @@ def _scene_plate(path: Path, shot: dict, scene: dict, seed: int, w: int, h: int)
     top = np.array([18, 29, 54], dtype=np.float32)
     bottom = np.array([226, 145, 94], dtype=np.float32)
     t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
-    pixels = np.repeat((top * (1-t) + bottom*t).astype(np.uint8)[:, None, :], w, axis=1)
+    pixels = np.repeat((top * (1-t) + bottom*t).astype(np.uint8), w, axis=1)
     img = Image.fromarray(pixels, "RGB").convert("RGBA")
     d = ImageDraw.Draw(img, "RGBA")
     sx, sy, radius = int(w*.73), int(h*.39), int(h*.27)
