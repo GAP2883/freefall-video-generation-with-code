@@ -102,7 +102,7 @@ def water_render(w,h,seed):
     xx=np.linspace(0,1,w,dtype=np.float32)[None,:]
     depth=np.clip((yy-.575)/.425,0,1)
     near=np.array([120,111,96],np.float32); far=np.array([65,83,79],np.float32)
-    base=far[None,None,:]*(1-depth[:,:,None]*.82)+near[None,None,:]*(depth[:,:,None]*.82)
+    base=np.broadcast_to(far[None,None,:]*(1-depth[:,:,None]*.82)+near[None,None,:]*(depth[:,:,None]*.82),(h,w,3)).copy()
     n=noise_field(w,h,seed+40,(5,11,23,47,94,188,376))
     # wind-driven wave bands: spacing grows toward camera
     phase=yy*175 + np.sin(xx*21+yy*8)*2.4 + n*5
