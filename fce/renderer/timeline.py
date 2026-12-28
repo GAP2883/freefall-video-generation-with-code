@@ -205,7 +205,7 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     elapsed = durations[0]
                     for idx in range(1, len(segments)):
                         out_label = f"[xf{idx}]"
-                        offset = elapsed - transition * idx
+                        offset = elapsed - transition * (idx - 1)
                         graph.append(
                             f"{current}[{idx}:v]xfade=transition=fade:"
                             f"duration={transition:.6f}:offset={offset:.6f}{out_label}"
