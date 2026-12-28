@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from fce.jobs import JobStore
+from fce.motion import cinematic_motion_filter
 from fce.safety import enforce_render_safety
 from fce_storyboard.core import validate_storyboard
 
@@ -113,6 +114,11 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
         raise ValueError("Invalid storyboard: " + "; ".join(errors[:8]))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     shots = resolve_shot_assets(plan, manifest, storyboard_path.parent)
+    scene_by_shot = {
+        shot["shot_id"]: scene
+        for scene in plan["scenes"]
+        for shot in scene["shots"]
+    }
 
     # Hard limits keep a director-authored plan bounded on phone hardware.
     width, height, fps, _total_seconds = validate_phone_limits(shots, plan["format"])
@@ -141,13 +147,8 @@ def render_storyboard(storyboard_path: Path, manifest_path: Path,
                     frames = max(1, round(duration * fps))
                     total_frames += frames
                     segment = workdir / f"shot-{index:04d}.mp4"
-                    vf = (
-                        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-                        f"crop={width}:{height},"
-                        f"zoompan=z='min(zoom+0.00035,1.04)':"
-                        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                        f"d=1:s={width}x{height}:fps={fps},format=yuv420p"
-                    )
+                    scene = scene_by_shot.get(shot["shot_id"], {})
+                    vf = cinematic_motion_filter(width, height, fps, frames, scene, shot)
                     cmd = [
                         ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
                         "-loop", "1", "-framerate", str(fps), "-i", str(image),
