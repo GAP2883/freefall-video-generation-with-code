@@ -5,7 +5,7 @@ def test_motion_filter_has_visible_push_and_drift():
     vf = cinematic_motion_filter(
         640, 360, 24, 120,
         {"location": "Village riverbank", "heading": "Dawn"},
-        {"visual_description": "Wide river view"},
+        {"shot_type": "ESTABLISHING", "visual_description": "Wide river view"},
     )
     assert "zoompan=" in vf
     assert "min(1+" in vf
