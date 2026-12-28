@@ -8,6 +8,8 @@ existing v3 renderer or its outputs.
 - Independent bounded camera drift per plane (parallax) rendered by FFmpeg.
 - Restrained water glints, contrast/saturation grading, vignette, sharpening
   and fine temporal grain.
+- Optional timeline cross-fades via `format.transition_seconds` (0–1 seconds); the
+  existing hard-cut/stream-copy path remains the default.
 - Explicit dimension, frame-rate, CRF and file-existence guards.
 - Unit tests for layer dimensions, alpha transparency and invalid sizes.
 
