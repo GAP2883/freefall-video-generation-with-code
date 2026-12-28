@@ -43,9 +43,9 @@ def cinematic_motion_filter(width: int, height: int, fps: int, frames: int,
     else:
         # A few tiny drifting warm motes add depth to courtyard/interior plates.
         vf += (
-            ",drawbox=x='mod(t*13+iw*0.18,iw)':y='h*0.36+sin(t*1.1)*h*0.025':"
+            ",drawbox=x='mod(t*13+w*0.18,w)':y='h*0.36+sin(t*1.1)*h*0.025':"
             "w=2:h=2:color=0xF6D9A5@0.38:t=fill"
-            ",drawbox=x='mod(t*9+iw*0.62,iw)':y='h*0.49+cos(t*0.8)*h*0.02':"
+            ",drawbox=x='mod(t*9+w*0.62,w)':y='h*0.49+cos(t*0.8)*h*0.02':"
             "w=2:h=2:color=0xF6D9A5@0.30:t=fill"
         )
     return vf + ",format=yuv420p"
