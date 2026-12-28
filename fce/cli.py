@@ -90,7 +90,7 @@ def render_storyboard_command(args) -> int:
 
 
 def thermal_diagnose(args) -> int:
-    print(json.dumps(thermal_diagnostics(), indent=2))
+    print(json.dumps(thermal_diagnostics(zone_filter=args.zone), indent=2))
     return 0
 
 
@@ -102,6 +102,7 @@ def main() -> int:
         "thermal-diagnose",
         help="Read-only raw thermal-zone metadata diagnostic"
     )
+    p_thermal.add_argument("--zone", help="Optional exact thermal zone name or sensor type")
     p_thermal.set_defaults(func=thermal_diagnose)
     p_doctor = sub.add_parser("doctor", help="Read-only device and dependency check")
     p_doctor.add_argument("--path", default=".")
