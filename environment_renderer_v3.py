@@ -76,7 +76,7 @@ def distant_land(w,h,seed):
         yy=int(h*.548 + rng.uniform(-.009,.012)*h + math.sin(x/w*17)*h*.004)
         pts.append((x,yy))
     pts += [(w,int(h*.64)),(0,int(h*.64))]
-    d.polygon(pts,fill=(49, sixty:=65, 55, 210))
+    d.polygon(pts,fill=(49, 65, 55, 210))
     # tiny irregular tree crowns, softened by distance haze
     for _ in range(int(w*.42)):
         x=rng.randrange(w); y=rng.randint(int(h*.525),int(h*.574))
@@ -190,6 +190,9 @@ def render(width=1920,height=1080,seed=23):
         md.ellipse((x-rx,y-ry,x+rx,y+ry),fill=(239,220,194,rng.randint(3,13)))
     scene=Image.alpha_composite(scene,mist.filter(ImageFilter.GaussianBlur(max(2,w//170))))
     scene=Image.alpha_composite(scene,stone_foreground(w,h,seed))
+    # dark, irregular foreground foliage frames the open river view
+    scene=Image.alpha_composite(scene,tree_frame(w,h,seed,0))
+    scene=Image.alpha_composite(scene,tree_frame(w,h,seed,1))
     # stone microtexture and subtle directional illumination
     arr=np.asarray(scene.convert("RGB"),np.float32)
     n=noise_field(w,h,seed+150,(2,4,8,16,32,64))
